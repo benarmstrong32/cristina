@@ -12,12 +12,12 @@ import type { NextStepsContent, NotableContent, PersonNotes } from "@/lib/conten
 
 export const CLIENT_TABS = [
   { key: "overview", label: "Overview" },
+  { key: "next", label: "What’s Changed Recently" },
   { key: "funnels", label: "Funnels" },
   { key: "people", label: "People" },
   { key: "sources", label: "Which ad" },
   { key: "ads", label: "Ads" },
   { key: "counting", label: "How we count" },
-  { key: "next", label: "What’s Changed Recently" },
 ] as const;
 export type ClientTab = (typeof CLIENT_TABS)[number]["key"];
 
