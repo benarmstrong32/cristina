@@ -26,7 +26,7 @@ function phone(v: string) {
 }
 
 /** Everyone who entered either funnel: furthest step reached plus everything they told us on the form. */
-export function PeopleTable({ people, showTracking }: { people: Snapshot["people"]; showTracking?: boolean }) {
+export function PeopleTable({ people, showTracking, notes = {} }: { people: Snapshot["people"]; showTracking?: boolean; notes?: Record<string, string> }) {
   // Only show answer columns that someone actually filled in.
   // The client view is trimmed: no budget answer, no sales outcome.
   const team = !!showTracking;
@@ -51,7 +51,10 @@ export function PeopleTable({ people, showTracking }: { people: Snapshot["people
           {people.map((p) => (
             <tr key={p.person}>
               <td className="tnum">{shortDate(p.first_date)}</td>
-              <td><strong>{p.name}</strong></td>
+              <td className={notes[p.email?.toLowerCase()] ? "wrap" : undefined}>
+                <strong>{p.name}</strong>
+                {notes[p.email?.toLowerCase()] && <div className="person-note">{notes[p.email.toLowerCase()]}</div>}
+              </td>
               <td><span className={pill(p.funnel_a, ["Completed · qualified"], ["Started, did not finish"])}>{p.funnel_a}</span></td>
               <td className={p.funnel_b.length > 30 ? "wrap" : undefined}>{["Opted in", "Funnel A qualified", "Purchased course"].includes(p.funnel_b) ? <span className="pill good">{p.funnel_b}</span> : p.funnel_b === "—" ? p.funnel_b : <span className="pill warn">{p.funnel_b}</span>}</td>
               <td><span className={pill(p.call, ["Attended"], ["Booked · nurturing lead"], ["No-show"])}>{p.call}</span></td>

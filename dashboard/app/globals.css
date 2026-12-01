@@ -373,3 +373,5 @@ th { background: transparent; }
 .notable-card p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.55; }
 .notable-sources { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
 .notable-sources a { color: var(--accent); text-decoration: none; font-size: 12px; }
+
+.person-note { margin-top: 6px; max-width: 280px; padding: 6px 8px; border-left: 3px solid var(--warning); background: color-mix(in srgb, var(--warning) 10%, transparent); border-radius: 4px; font-size: 12px; line-height: 1.4; color: var(--text-2); font-weight: 400; }

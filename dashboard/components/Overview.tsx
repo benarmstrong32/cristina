@@ -8,7 +8,7 @@ import { NextSteps } from "./NextSteps";
 import { NotableCompanies } from "./NotableCompanies";
 import type { AdCreative } from "@/lib/data";
 import type { ClientConfig } from "@/config/clients";
-import type { NextStepsContent, NotableContent } from "@/lib/content";
+import type { NextStepsContent, NotableContent, PersonNotes } from "@/lib/content";
 
 export const CLIENT_TABS = [
   { key: "overview", label: "Overview" },
@@ -22,7 +22,7 @@ export const CLIENT_TABS = [
 export type ClientTab = (typeof CLIENT_TABS)[number]["key"];
 
 /** The client-facing page, one tab at a time. */
-export function Overview({ k, snap, creatives, client, view, nextSteps, notable }: { k: KpiRow; snap: Snapshot; creatives: Record<string, AdCreative>; client: ClientConfig; view: ClientTab; nextSteps: NextStepsContent | null; notable: NotableContent | null }) {
+export function Overview({ k, snap, creatives, client, view, nextSteps, notable, personNotes }: { k: KpiRow; snap: Snapshot; creatives: Record<string, AdCreative>; client: ClientConfig; view: ClientTab; nextSteps: NextStepsContent | null; notable: NotableContent | null; personNotes?: PersonNotes | null }) {
   return (
     <>
       {view === "overview" && (<>
@@ -81,7 +81,7 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable 
 
       {view === "people" && (<>
       <h2 className="section">People <span className="sub">everyone who entered either funnel since the ads started, and the furthest step they reached</span></h2>
-      <PeopleTable people={snap.people} />
+      <PeopleTable people={snap.people} notes={personNotes?.notes} />
 
       <NotableCompanies content={notable} />
 

@@ -8,6 +8,7 @@ import { dateTime, num, pct, shortDate, usd } from "@/lib/format";
 import { Controls, Kpi, TopBar } from "@/components/ui";
 import { Freshness } from "@/components/Freshness";
 import { PeopleTable } from "@/components/PeopleTable";
+import { getPersonNotes } from "@/lib/content";
 import { AdsTable } from "@/components/AdsTable";
 import { AdsByLead } from "@/components/AdsByLead";
 import { AdSetsTable, TeamPerformance } from "@/components/TeamPerformance";
@@ -66,7 +67,7 @@ export default async function TeamView({
             </>
           )}
 
-          {tab === "people" && <PeopleTable people={snap.people} showTracking />}
+          {tab === "people" && <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} />}
 
           {tab === "sources" && (
             <>

@@ -24,3 +24,6 @@ async function read<T>(file: string): Promise<T | null> {
 
 export const getNextSteps = () => read<NextStepsContent>("next-steps.json");
 export const getNotable = () => read<NotableContent>("notable-companies.json");
+export type PersonNotes = { asOf: string; notes: Record<string, string> };
+/** Short notes about individual people, keyed by lowercase email. */
+export const getPersonNotes = () => read<PersonNotes>("person-notes.json");
