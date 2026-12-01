@@ -210,7 +210,7 @@ dash.calc('people', {
       const byTime = [...list].sort((a, b) => a.at.localeCompare(b.at));
       const ad_id = (byTime.find((a) => a.ad_id) || {}).ad_id || '';
       const main = byTime.find((a) => ['Completed application', 'Started application only', 'Lead tagged'].includes(a.action)) || byTime[0];
-      return { person, name: list[0].name, first_date: first, ad_id, contact_id: main.contact_id, lead_tag: has(list, 'Lead tagged') ? 'Yes' : 'No', ...answers, funnel_a: funnelA, funnel_b: has(list, 'Purchased X-Ray course') ? 'Purchased course' : has(list, 'Funnel B opt-in') ? 'Opted in' : has(list, 'Re-routed to Funnel B') ? 'Did not opt in' : has(list, 'Booked call') ? 'Funnel A qualified' : has(list, 'Qualified') ? 'Nurture Funnel A lead' : has(list, 'Started application only') ? 'Research lead for email or phone number & make a manual reach out if possible' : '—', call, sales, from_ads: list.some((a) => a.from_ads === 'Yes') ? 'Facebook/Instagram' : 'Not tracked' };
+      return { person, name: list[0].name, first_date: first, ad_id, contact_id: main.contact_id, lead_tag: has(list, 'Lead tagged') ? 'Yes' : 'No', ...answers, funnel_a: funnelA, funnel_b: has(list, 'Purchased X-Ray course') ? 'Purchased course' : has(list, 'Funnel B opt-in') ? 'Opted in' : has(list, 'Booked call') ? 'Funnel A qualified' : has(list, 'Re-routed to Funnel B') ? 'Did not opt in' : has(list, 'Qualified') ? 'Nurture Funnel A lead' : has(list, 'Started application only') ? 'Research lead for email or phone number & make a manual reach out if possible' : '—', call, sales, from_ads: list.some((a) => a.from_ads === 'Yes') ? 'Facebook/Instagram' : 'Not tracked' };
     }).sort((a, b) => b.first_date.localeCompare(a.first_date));
   },
 });
@@ -234,7 +234,12 @@ dash.calc('kpis', {
   description: 'For the last 7, 14, 30 and 90 days: spend, people at each funnel step, costs per step, and the Meta-vs-GoHighLevel reconciliation, with change against the period before.',
   inputs: ['meta_daily', 'actions'],
   fn: (days, actions) => {
-    const until = days.reduce((m, d) => (d.date > m ? d.date : m), '') || new Date().toISOString().slice(0, 10);
+    // Window ends at the latest of the ad data and the CRM activity, so bookings and applications
+    // after the last saved ad day still count.
+    const today = new Date().toISOString().slice(0, 10);
+    const lastAd = days.reduce((m, d) => (d.date > m ? d.date : m), '');
+    const lastAct = actions.reduce((m, a) => (a.date && a.date <= today && a.date > m ? a.date : m), '');
+    const until = (lastAct > lastAd ? lastAct : lastAd) || today;
     const shift = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
     const div = (a, b) => (b > 0 ? a / b : null);
     const chg = (a, b) => (a == null || b == null || b === 0 ? null : (a - b) / b);

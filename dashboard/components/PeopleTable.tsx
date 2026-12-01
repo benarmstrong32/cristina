@@ -5,12 +5,12 @@ const pill = (v: string, good: string[], warn: string[], bad: string[] = []) =>
   v === "—" ? undefined : good.includes(v) ? "pill good" : warn.includes(v) ? "pill warn" : bad.includes(v) ? "pill bad" : "pill";
 
 /** Application answers, labelled with the questions as asked on the form. */
-const FORM_COLUMNS: { key: keyof Person; label: string }[] = [
+const FORM_COLUMNS: { key: keyof Person; label: string; teamOnly?: boolean }[] = [
   { key: "role", label: "Job title / role" },
   { key: "company", label: "Company or website" },
   { key: "team_size", label: "Sales team size" },
   { key: "challenge", label: "Biggest thing holding the team back" },
-  { key: "budget", label: "Budget for sales training" },
+  { key: "budget", label: "Budget for sales training", teamOnly: true },
   { key: "timeline", label: "When looking to make a change" },
   { key: "decision_maker", label: "Who makes the final call" },
   { key: "training", label: "How the team is trained today" },
@@ -28,16 +28,20 @@ function phone(v: string) {
 /** Everyone who entered either funnel: furthest step reached plus everything they told us on the form. */
 export function PeopleTable({ people, showTracking }: { people: Snapshot["people"]; showTracking?: boolean }) {
   // Only show answer columns that someone actually filled in.
-  const cols = FORM_COLUMNS.filter((c) => people.some((p) => p[c.key]));
-  const span = 7 + cols.length + (showTracking ? 2 : 0);
+  // The client view is trimmed: no budget answer, no sales outcome.
+  const team = !!showTracking;
+  const cols = FORM_COLUMNS.filter((c) => (team || !c.teamOnly) && people.some((p) => p[c.key]));
+  const span = 6 + cols.length + (team ? 3 : 0);
   return (
     <div className="card table-wrap">
       <table className="people">
         <thead>
           <tr>
-            <th>First seen</th><th>Name</th><th>Ad</th>
+            <th>First seen</th><th>Name</th>
+            <th>Funnel A application</th><th>Funnel B</th><th>Call with Chris</th>
+            {team && <th>Sales outcome</th>}
+            <th>Ad</th>
             {cols.map((c) => <th key={c.key}>{c.label}</th>)}
-            <th>Funnel A application</th><th>Funnel B</th><th>Call with Chris</th><th>Sales outcome</th>
             {showTracking && <th>Ad tracking</th>}
             {showTracking && <th>9miles media lead tag</th>}
           </tr>
@@ -48,6 +52,10 @@ export function PeopleTable({ people, showTracking }: { people: Snapshot["people
             <tr key={p.person}>
               <td className="tnum">{shortDate(p.first_date)}</td>
               <td><strong>{p.name}</strong></td>
+              <td><span className={pill(p.funnel_a, ["Completed · qualified"], ["Started, did not finish"])}>{p.funnel_a}</span></td>
+              <td className={p.funnel_b.length > 30 ? "wrap" : undefined}>{["Opted in", "Funnel A qualified", "Purchased course"].includes(p.funnel_b) ? <span className="pill good">{p.funnel_b}</span> : p.funnel_b === "—" ? p.funnel_b : <span className="pill warn">{p.funnel_b}</span>}</td>
+              <td><span className={pill(p.call, ["Attended"], ["Booked · nurturing lead"], ["No-show"])}>{p.call}</span></td>
+              {team && <td><span className={pill(p.sales, ["Customer"], [], ["Lost"])}>{p.sales}</span></td>}
               <td>{p.ad_name || "—"}</td>
               {cols.map((c) => {
                 const v = String(p[c.key] ?? "");
@@ -57,10 +65,6 @@ export function PeopleTable({ people, showTracking }: { people: Snapshot["people
                   </td>
                 );
               })}
-              <td><span className={pill(p.funnel_a, ["Completed · qualified"], ["Started, did not finish"])}>{p.funnel_a}</span></td>
-              <td className={p.funnel_b.length > 30 ? "wrap" : undefined}>{["Opted in", "Funnel A qualified", "Purchased course"].includes(p.funnel_b) ? <span className="pill good">{p.funnel_b}</span> : p.funnel_b === "—" ? p.funnel_b : <span className="pill warn">{p.funnel_b}</span>}</td>
-              <td><span className={pill(p.call, ["Attended"], ["Booked · nurturing lead"], ["No-show"])}>{p.call}</span></td>
-              <td><span className={pill(p.sales, ["Customer"], [], ["Lost"])}>{p.sales}</span></td>
               {showTracking && <td>{p.from_ads}</td>}
               {showTracking && <td><span className={p.lead_tag === "Yes" ? "pill good" : "pill warn"}>{p.lead_tag}</span></td>}
             </tr>
