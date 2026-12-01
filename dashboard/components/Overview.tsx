@@ -17,7 +17,7 @@ export const CLIENT_TABS = [
   { key: "sources", label: "Which ad" },
   { key: "ads", label: "Ads" },
   { key: "counting", label: "How we count" },
-  { key: "next", label: "Next steps" },
+  { key: "next", label: "What’s Changed Recently" },
 ] as const;
 export type ClientTab = (typeof CLIENT_TABS)[number]["key"];
 

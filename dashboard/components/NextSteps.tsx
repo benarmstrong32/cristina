@@ -18,6 +18,22 @@ export function NextSteps({ snap, content: NEXT_STEPS }: { snap: Snapshot; conte
     .sort((a, b) => b.start_time.localeCompare(a.start_time));
   return (
     <>
+      {NEXT_STEPS.highlights && (
+        <>
+          <h2 className="section">{NEXT_STEPS.highlights.title} <span className="sub">{NEXT_STEPS.highlights.period}</span></h2>
+          <div className="grid kpis week-highlights">
+            {NEXT_STEPS.highlights.items.map((h) => (
+              <div className="card kpi highlight" key={h.title}>
+                <div className="value hl tnum">{h.stat}</div>
+                <div className="step-title">{h.title}</div>
+                <p className="hint">{h.detail}</p>
+              </div>
+            ))}
+          </div>
+          {NEXT_STEPS.highlights.note && <p className="note">{NEXT_STEPS.highlights.note}</p>}
+        </>
+      )}
+
       <h2 className="section">What’s changed recently</h2>
       <div className="grid steps">
         {NEXT_STEPS.recentChanges.map((c) => (

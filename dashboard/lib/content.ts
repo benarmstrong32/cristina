@@ -5,6 +5,7 @@ import path from "node:path";
 // with the deployment but is never committed to git.
 export type NextStepsContent = {
   asOf: string;
+  highlights?: { title: string; period: string; note?: string; items: { stat: string; title: string; detail: string }[] };
   recentChanges: { title: string; detail: string }[];
   learningPhase: { title: string; body: string[] };
   nextSteps: { title: string; detail: string }[];
