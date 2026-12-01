@@ -28,7 +28,7 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       {view === "overview" && (<>
       <div className="grid kpis four">
         <Kpi tone="spend" label="Ad Spend" value={usd(k.spend)} hint="Spent on Meta ads" />
-        <Kpi tone="lead" label="Leads" value={num(k.inquiries)} hint="Everyone who came in through the application page, tagged “9miles media lead” in GoHighLevel" />
+        <Kpi tone="lead" label="Leads" value={num(k.inquiries)} hint="Everyone who came in through the application page in this period, whether or not they finished it" />
         <Kpi tone="partial" label="Partial Applications" value={num(Math.max(0, k.started - k.submitted))} hint="Left their contact details on the application but didn’t submit it. Included in Leads." />
         <Kpi tone="qualified" label="Qualified Applicants" value={num(k.qualified)} hint="Completed the Funnel A application and passed its qualifying questions" goodOnly delta={{ now: k.qualified, prev: prevOf(k.qualified, k.qualified_chg) }} />
         <Kpi tone="reroute" label="Re-routed to Funnel B" value={num(k.disqualified)} hint={`Completed the application and were re-routed to the X-Ray offer by the qualifier form. ${k.funnel_b} opted in.`} />
@@ -139,7 +139,7 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
           <dt>Confirmed qualified</dt><dd>After the call, the opportunity reached Proposal Sent or Closed in the New Velocity Sales pipeline.</dd>
           <dt>Customer</dt><dd>The opportunity is marked Won or moved to Closed.</dd>
           <dt>Re-routed to Funnel B</dt><dd>Based on their answers to the qualifier form, sent to the X-Ray offer (Funnel B) instead of booking a call, and opted in.</dd>
-          <dt>Lead</dt><dd>Anyone who came into GoHighLevel through the application page, whether or not they finished it or booked a call. Each is tagged “9miles media lead” in GoHighLevel.</dd>
+          <dt>Lead</dt><dd>Anyone who came into GoHighLevel through the application page, whether or not they finished it or booked a call.</dd>
         </dl>
       </details>
       </>)}

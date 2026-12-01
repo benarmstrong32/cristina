@@ -244,6 +244,12 @@ dash.calc('kpis', {
     const div = (a, b) => (b > 0 ? a / b : null);
     const chg = (a, b) => (a == null || b == null || b === 0 ? null : (a - b) / b);
     const now = new Date().toISOString();
+    // A lead is anyone who entered through the application page (or Funnel B), counted on the
+    // day they first came in. The "9miles media lead" tag is not required, so a missed tag can't hide a lead.
+    const ENTRY = ['Lead tagged', 'Started application only', 'Completed application', 'Funnel B opt-in'];
+    const firstIn = new Map();
+    for (const a of actions) if (ENTRY.includes(a.action) && a.date && (!firstIn.has(a.person) || a.date < firstIn.get(a.person))) firstIn.set(a.person, a.date);
+    const leadsIn = (since, to) => [...firstIn.values()].filter((d) => d >= since && d <= to).length;
     const period = (since, to) => {
       const dd = days.filter((d) => d.date >= since && d.date <= to);
       const sum = (k) => dd.reduce((s, d) => s + d[k], 0);
@@ -264,8 +270,8 @@ dash.calc('kpis', {
         confirmed: people('Confirmed qualified').size, customers: new Set(customers.map((a) => a.person)).size,
         revenue: customers.reduce((s, a) => s + (a.value || 0), 0),
         funnel_b: fb.size, funnel_b_purchases: people('Purchased X-Ray course').size, funnel_b_revenue: inR.filter((a) => a.action === 'Purchased X-Ray course').reduce((s2, a) => s2 + (a.value || 0), 0), funnel_b_from_dq: [...fb].filter((p) => dqEver.has(p)).length,
-        inquiries: people('Lead tagged').size,
-        cost_per_qualified: div(spend, qualified.size), cost_per_booked: div(spend, booked.size), cost_per_inquiry: div(spend, people('Lead tagged').size),
+        inquiries: leadsIn(since, to),
+        cost_per_qualified: div(spend, qualified.size), cost_per_booked: div(spend, booked.size), cost_per_inquiry: div(spend, leadsIn(since, to)),
         ad_form_events: adForms.length, ad_form_people: new Set(adForms.map((a) => a.person)).size,
         untracked_submissions: inR.filter((a) => (a.action === 'Completed application' || a.action === 'Funnel B opt-in') && a.from_ads === 'No').length,
         upcoming: actions.filter((a) => a.action === 'Booked call' && a.call_at > now).length,
