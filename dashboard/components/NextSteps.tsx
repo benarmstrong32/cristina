@@ -18,6 +18,14 @@ export function NextSteps({ snap, content: NEXT_STEPS }: { snap: Snapshot; conte
     .sort((a, b) => b.start_time.localeCompare(a.start_time));
   return (
     <>
+      {NEXT_STEPS.callout && (
+        <div className="card callout">
+          <div className="callout-title">{NEXT_STEPS.callout.title}</div>
+          <p className="callout-lead">{NEXT_STEPS.callout.lead}</p>
+          <ul>{NEXT_STEPS.callout.points.map((pt) => <li key={pt.slice(0, 24)}>{pt}</li>)}</ul>
+        </div>
+      )}
+
       {NEXT_STEPS.highlights && (
         <>
           <h2 className="section">{NEXT_STEPS.highlights.title} <span className="sub">{NEXT_STEPS.highlights.period}</span></h2>
