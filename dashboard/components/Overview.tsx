@@ -97,6 +97,16 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       <h2 className="section">Active ads <span className="sub">ads running now, with results since the campaign started (not affected by the date range)</span></h2>
       <AdsTable ads={snap.adTable.filter((a) => a.status === "Active")} />
 
+      {(() => {
+        const off = snap.adTable
+          .filter((a) => nextSteps?.turnedOffAds?.includes(a.ad_id) && a.status !== "Active")
+          .map((a) => ({ ...a, status: "Turned off" }));
+        return off.length > 0 && (<>
+          <h2 className="section">Turned off ads <span className="sub">results from the whole time each ad ran</span></h2>
+          <AdsTable ads={off} />
+        </>);
+      })()}
+
       <details className="card expand" style={{ marginTop: 16 }} open>
         <summary>Ad performance in this period</summary>
         <div className="mini">
