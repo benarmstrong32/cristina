@@ -72,11 +72,6 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
         {k.disqualified} applicant{k.disqualified === 1 ? " was" : "s were"} re-routed to Funnel B based on the qualifier form. Attended and customer counts fill in as calls are marked and deals move forward.
       </p>
 
-      <h2 className="section">Funnel B: X-Ray offer</h2>
-      <div className="grid kpis">
-        <Kpi tone="reroute" label="Re-routed to Funnel B" value={num(k.funnel_b)} hint="Applicants the qualifier form re-routed to the X-Ray offer, who then opted in" />
-      </div>
-
       </>)}
 
       {view === "people" && (<>
