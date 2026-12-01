@@ -9,7 +9,7 @@ export type NextStepsContent = {
   turnedOffAds?: string[];
   callout?: { title: string; lead: string; points: string[] };
   highlights?: { title: string; period: string; note?: string; items: { stat: string; title: string; detail: string }[] };
-  recentChanges: { title: string; detail: string }[];
+  recentChanges: { title: string; detail: string; note?: string }[];
   learningPhase: { title: string; body: string[] };
   nextSteps: { title: string; detail: string }[];
 };

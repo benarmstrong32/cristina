@@ -48,6 +48,7 @@ export function NextSteps({ snap, content: NEXT_STEPS }: { snap: Snapshot; conte
           <div className="card step change" key={c.title}>
             <div className="step-title">{c.title}</div>
             <p>{c.detail}</p>
+            {c.note && <p className="change-note"><strong>Note:</strong> {c.note}</p>}
           </div>
         ))}
       </div>
