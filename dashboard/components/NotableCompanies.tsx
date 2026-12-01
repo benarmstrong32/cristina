@@ -6,7 +6,7 @@ export function NotableCompanies({ content: NOTABLE_COMPANIES }: { content: Nota
   if (!NOTABLE_COMPANIES || !NOTABLE_COMPANIES.items.length) return null;
   return (
     <>
-      <h2 className="section">Companies worth a closer look <span className="sub">leads from established companies we could verify · as of {shortDate(NOTABLE_COMPANIES.asOf)}</span></h2>
+      <h2 className="section">Highly qualified prospects <span className="sub">leads from established companies we could verify · as of {shortDate(NOTABLE_COMPANIES.asOf)}</span></h2>
       <div className="grid kpis notable">
         {NOTABLE_COMPANIES.items.map((c) => (
           <div className="card notable-card" key={c.company}>

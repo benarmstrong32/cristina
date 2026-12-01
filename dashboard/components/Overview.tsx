@@ -80,10 +80,10 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       </>)}
 
       {view === "people" && (<>
+      <NotableCompanies content={notable} />
+
       <h2 className="section">People <span className="sub">everyone who entered either funnel since the ads started, and the furthest step they reached</span></h2>
       <PeopleTable people={snap.people} notes={personNotes?.notes} />
-
-      <NotableCompanies content={notable} />
 
       </>)}
 
