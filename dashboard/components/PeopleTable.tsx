@@ -40,10 +40,10 @@ export function PeopleTable({ people, showTracking, notes = {} }: { people: Snap
             <th>First seen</th><th>Name</th>
             <th>Funnel A application</th><th>Funnel B</th><th>Call with Chris</th>
             {team && <th>Sales outcome</th>}
-            <th>Ad</th>
             {cols.map((c) => <th key={c.key}>{c.label}</th>)}
             {showTracking && <th>Ad tracking</th>}
             {showTracking && <th>9miles media lead tag</th>}
+            <th>Ad</th>
           </tr>
         </thead>
         <tbody>
@@ -59,7 +59,6 @@ export function PeopleTable({ people, showTracking, notes = {} }: { people: Snap
               <td className={p.funnel_b.length > 30 ? "wrap" : undefined}>{["Opted in", "Funnel A qualified", "Purchased course"].includes(p.funnel_b) ? <span className="pill good">{p.funnel_b}</span> : p.funnel_b === "—" ? p.funnel_b : <span className="pill warn">{p.funnel_b}</span>}</td>
               <td><span className={pill(p.call, ["Attended"], ["Booked · nurturing lead"], ["No-show"])}>{p.call}</span></td>
               {team && <td><span className={pill(p.sales, ["Customer"], [], ["Lost"])}>{p.sales}</span></td>}
-              <td>{p.ad_name || "—"}</td>
               {cols.map((c) => {
                 const v = String(p[c.key] ?? "");
                 return (
@@ -70,6 +69,7 @@ export function PeopleTable({ people, showTracking, notes = {} }: { people: Snap
               })}
               {showTracking && <td>{p.from_ads}</td>}
               {showTracking && <td><span className={p.lead_tag === "Yes" ? "pill good" : "pill warn"}>{p.lead_tag}</span></td>}
+              <td>{p.ad_name || "—"}</td>
             </tr>
           ))}
         </tbody>
