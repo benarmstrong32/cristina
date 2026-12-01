@@ -431,3 +431,26 @@ th { font-size: 13px; }
 .notable-lead { font-size: 14.5px; }
 .notable-sources a { font-size: 14px; }
 .week-highlights p.hint { font-size: 14px; }
+
+/* Second step up in text size. */
+body { font-size: 16px; }
+.kpi .label { font-size: 15px; }
+.kpi .hint, .kpi.highlight .hint, .week-highlights p.hint { font-size: 15px; line-height: 1.5; }
+.kpi .delta, .pill, .f-num small, .mini .label { font-size: 14px; }
+table { font-size: 15.5px; }
+th { font-size: 14px; }
+.period, .freshness, .notice, h2.section .sub, .defs, .ad-meta, .ad-links a, .ad-people a, .ad-copy summary, .ad-copy p, .notable-sources a { font-size: 15px; }
+.note { font-size: 15.5px; }
+.step p, .explainer p, .callout ul, .notable-card p { font-size: 16.5px; line-height: 1.55; }
+.callout-lead { font-size: 16.5px; }
+.callout-title { font-size: 21px; }
+.step-title, .notable-company { font-size: 17px; }
+.notable-lead { font-size: 15.5px; }
+h2.section { font-size: 18px; }
+.subtabs a { font-size: 14.5px; }
+.range a { font-size: 14.5px; }
+.who { font-size: 14px; }
+.person-note { font-size: 14px; }
+.adset-stats dt { font-size: 13px; }
+.adset-name { font-size: 15.5px; }
+.f-label { font-size: 15.5px; }
