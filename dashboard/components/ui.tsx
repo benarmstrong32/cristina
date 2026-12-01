@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Session } from "@/lib/session";
 import type { ClientConfig } from "@/config/clients";
 import { RANGES, type RangeKey } from "@/lib/metrics";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function TopBar({ client, session }: { client: ClientConfig; session: Session }) {
   return (
@@ -15,6 +16,7 @@ export function TopBar({ client, session }: { client: ClientConfig; session: Ses
       </div>
       <div className="who">
         <span>{session.name}</span>
+        <ThemeToggle />
         <form method="post" action="/api/logout">
           <button className="btn-link" type="submit">Sign out</button>
         </form>

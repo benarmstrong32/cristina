@@ -381,3 +381,53 @@ th { background: transparent; }
 .callout-title { font-size: 19px; font-weight: 700; }
 .callout-lead { margin: 6px 0 10px; font-size: 15px; font-weight: 500; }
 .callout ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--text-2); font-size: 14px; line-height: 1.5; max-width: 85ch; }
+
+/* Explicit dark choice from the theme switch (mirrors the prefers-color-scheme blocks above). */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121211;
+    --surface: #1a1a19;
+    --surface-2: #242422;
+    --border: #2f2f2c;
+    --text: #f0efec;
+    --text-2: #c3c2b7;
+    --text-3: #8f8e86;
+    --accent: #3987e5;
+    --series-spend: #3987e5;
+    --series-leads: #d95926;
+    --funnel-1: #184f95;
+    --funnel-2: #1c5cab;
+    --funnel-3: #256abf;
+    --funnel-4: #3987e5;
+    --funnel-5: #6da7ec;
+    --warning: #fab219;
+  }
+:root[data-theme="dark"] {
+    --bg: #0a1424; --surface: #111f35; --surface-2: #172a45; --border: #22385a;
+    --text: #eef3fb; --text-2: #b6c3d8; --text-3: #8496b3; --accent: #4ea3ff;
+    --t-spend-bg: #15304f; --t-lead-bg: #0f3443; --t-partial-bg: #3a2c0f; --t-qualified-bg: #10362a;
+    --t-reroute-bg: #3d2215; --t-booked-bg: #251f4a; --t-cost-bg: #1b2a40; --t-pdf-bg: #0f3434; --t-sale-bg: #3a1a30;
+    --t-spend: #5aa2ff; --t-lead: #3fcdf0; --t-partial: #f3b13b; --t-qualified: #3fd18a; --t-reroute: #ff8b57;
+    --t-booked: #9d89ff; --t-cost: #a9b8cf; --t-pdf: #3fd0d0; --t-sale: #f070b9;
+  }
+:root[data-theme="dark"] .ad-title { color: var(--text); }
+:root[data-theme="dark"] .range a[aria-current="true"] { background: var(--accent); }
+
+/* Slightly larger body text for readability. */
+body { font-size: 15px; }
+.kpi .label { font-size: 14px; }
+.kpi .hint, .kpi.highlight .hint { font-size: 13.5px; line-height: 1.45; }
+.kpi .delta, .pill, .f-num small, .mini .label { font-size: 13px; }
+table { font-size: 14.5px; }
+th { font-size: 13px; }
+.period, .freshness, .notice, h2.section .sub, .defs, .ad-meta, .ad-links a, .ad-people a, .ad-copy summary, .ad-copy p { font-size: 14px; }
+.note { font-size: 14.5px; }
+.step p, .explainer p, .callout ul { font-size: 15.5px; }
+.step-title { font-size: 16px; }
+.person-note { font-size: 13px; }
+.adset-stats dt { font-size: 12px; }
+.theme-toggle { white-space: nowrap; }
+.notable-card p { font-size: 15px; line-height: 1.5; }
+.notable-lead { font-size: 14.5px; }
+.notable-sources a { font-size: 14px; }
+.week-highlights p.hint { font-size: 14px; }
