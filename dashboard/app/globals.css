@@ -455,3 +455,75 @@ h2.section { font-size: 18px; }
 .adset-name { font-size: 15.5px; }
 .f-label { font-size: 15.5px; }
 .step p.change-note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--warning) 10%, transparent); border-left: 3px solid var(--warning); color: var(--text); }
+
+/* ───────── New Velocity brand (Brand Guidelines, Summer 2017) ─────────
+   Navy 289C #0D223F · Primary blue 2925C #0098F0 · Cyan #00AEEF · Light blue 283C #95D3FF
+   Orange 144C #FF7E00 (notes and important items only) · Gray #F0F0F0
+   Fonts: Franklin Gothic → Libre Franklin (body), Barlow Condensed (condensed headings). */
+:root {
+  --navy: #0d223f; --navy-2: #14315a; --cyan: #00aeef; --nv-blue: #0098f0; --nv-light: #95d3ff; --orange: #ff7e00;
+  --bg: #f0f0f0; --surface: #ffffff; --surface-2: #eef3f8;
+  --border: #cfe0f0; --box-edge: #8fc8f2;
+  --text: #0d223f; --text-2: #3d4f66; --text-3: #66788f;
+  --accent: #0098f0; --warning: #d96a00; --orange-bg: #fff2e5;
+  --funnel-1: #00aeef; --funnel-2: #0098f0; --funnel-3: #0083d6; --funnel-4: #0a6bbd; --funnel-5: #14529e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #071426; --surface: #0d223f; --surface-2: #132d52; --border: #1d3d66; --box-edge: #1f6fb0;
+    --text: #f2f7fd; --text-2: #bcd0e6; --text-3: #8aa3c2; --accent: #2fb2ff; --warning: #ff9a3c; --orange-bg: #3a250f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #071426; --surface: #0d223f; --surface-2: #132d52; --border: #1d3d66; --box-edge: #1f6fb0;
+  --text: #f2f7fd; --text-2: #bcd0e6; --text-3: #8aa3c2; --accent: #2fb2ff; --warning: #ff9a3c; --orange-bg: #3a250f;
+}
+
+body { font-family: "Libre Franklin", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* Header: logo on navy with the cyan stripe from the guidelines. */
+.topbar { background: var(--navy); border-bottom: 5px solid var(--cyan); box-shadow: 0 8px 24px rgb(13 34 63 / 0.22); padding: 14px 22px; }
+.topbar::after { background: radial-gradient(circle, rgb(0 174 239 / 0.28), transparent 70%); }
+.brand-logo { height: 54px; width: auto; display: block; }
+.brand .by.by-logo { color: var(--nv-light); font-family: "Barlow Condensed", "Libre Franklin", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.08em; padding-left: 14px; margin-left: 4px; border-left: 1px solid rgb(149 211 255 / 0.35); align-self: center; }
+@media (max-width: 560px) { .brand-logo { height: 40px; } .brand .by.by-logo { display: none; } }
+
+/* Condensed brand headings. */
+h2.section { font-family: "Barlow Condensed", "Libre Franklin", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; }
+h2.section .sub { font-family: "Libre Franklin", sans-serif; text-transform: none; letter-spacing: 0; font-weight: 400; }
+h2.section::before { width: 5px; height: 20px; background: var(--cyan); }
+.callout-title { font-family: "Barlow Condensed", "Libre Franklin", sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.02em; text-transform: uppercase; }
+
+/* Boxes: a bit more blue around the edges, one accent family instead of many colors. */
+.card { border: 1px solid var(--box-edge); box-shadow: 0 1px 2px rgb(13 34 63 / 0.05), 0 6px 18px rgb(0 152 240 / 0.08); }
+.kpi { border-top: 4px solid var(--nv-blue); background: var(--surface); }
+.kpi .label::before { background: var(--cyan); }
+.kpi .value { color: var(--text); }
+.kpi.highlight { background: var(--navy); border: 1px solid var(--nv-blue); border-top: 4px solid var(--cyan); }
+.kpi.highlight .label { color: var(--nv-light); }
+.week-highlights .kpi.highlight, .card.step.change, .steps-list li, .notable-card, .card.adset { border-left: 4px solid var(--nv-blue); }
+.week-highlights .kpi.highlight .value { color: var(--cyan); }
+.week-highlights .kpi.highlight .step-title { color: #fff; }
+.week-highlights .kpi.highlight .hint { color: #c9dcf2; }
+.steps-list li::before { background: var(--nv-blue); }
+.freshness { background: var(--surface); border: 1px solid var(--box-edge); border-left: 5px solid var(--cyan); }
+th { background: var(--surface-2); }
+.range a[aria-current="true"] { background: var(--nv-blue); box-shadow: none; }
+.subtabs a { border-color: var(--box-edge); }
+.subtabs a[aria-current="page"] { background: var(--navy); border-color: var(--navy); box-shadow: inset 0 -3px 0 var(--cyan); }
+.subtabs a:hover { border-color: var(--nv-blue); color: var(--nv-blue); }
+:root[data-theme="dark"] .subtabs a[aria-current="page"], :root[data-theme="dark"] .range a[aria-current="true"] { background: var(--nv-blue); border-color: var(--nv-blue); color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .subtabs a[aria-current="page"] { background: var(--nv-blue); border-color: var(--nv-blue); color: #fff; } }
+a { color: inherit; }
+.ad-links a, .ad-people a, .notable-sources a { color: var(--accent); }
+
+/* Orange: notes and important things only. */
+.callout { border: 1px solid var(--orange); border-left: 6px solid var(--orange); background: var(--orange-bg); }
+.step p.change-note { background: var(--orange-bg); border-left: 4px solid var(--orange); }
+.step p.change-note strong { color: var(--warning); }
+.person-note { border-left-color: var(--orange); background: var(--orange-bg); }
+.pill.warn { background: var(--orange-bg); color: var(--warning); }
+.pill.warn::before { color: var(--orange); }
+.kpi.highlight .value { color: #fff; }
+.kpi.highlight .hint { color: #c9dcf2; }
+.brand-logo { height: 62px; }

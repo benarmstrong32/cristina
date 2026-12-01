@@ -3,6 +3,8 @@
 export type ClientConfig = {
   id: string;
   name: string;
+  /** White logo for the navy header, served from public/. */
+  logo?: string;
   metaAdAccountId: string;
   ghlLocationId: string;
   introCalendarId: string;
@@ -16,6 +18,7 @@ export const clients: Record<string, ClientConfig> = {
   "new-velocity": {
     id: "new-velocity",
     name: "New Velocity",
+    logo: "/brand/logo-white-600.png",
     metaAdAccountId: "827978840395530",
     ghlLocationId: "FyCroQaIulratBD4TQcv",
     introCalendarId: "UeAWFlOQFQU7zOVlKvNg", // Sales Growth Strategy Call with Chris Daltorio

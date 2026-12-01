@@ -8,11 +8,20 @@ export function TopBar({ client, session }: { client: ClientConfig; session: Ses
   return (
     <header className="topbar">
       <div className="brand">
-        <img className="brand-icon" src="/icon.svg" alt="" width={36} height={36} />
-        <div>
-          <h1>{client.name}</h1>
-          <span className="by">Ad results scorecard</span>
-        </div>
+        {client.logo ? (
+          <>
+            <img className="brand-logo" src={client.logo} alt={client.name} />
+            <span className="by by-logo">Ad results scorecard</span>
+          </>
+        ) : (
+          <>
+            <img className="brand-icon" src="/brand/icon.png" alt="" width={36} height={36} />
+            <div>
+              <h1>{client.name}</h1>
+              <span className="by">Ad results scorecard</span>
+            </div>
+          </>
+        )}
       </div>
       <div className="who">
         <span>{session.name}</span>
@@ -60,8 +69,8 @@ type Delta = { now: number | null; prev: number | null; lowerIsBetter?: boolean 
 export type Tone = "spend" | "lead" | "partial" | "qualified" | "reroute" | "booked" | "cost" | "pdf" | "sale" | "neutral";
 
 export function Kpi({
-  label, value, hint, delta, muted, tag, tone = "neutral",
-}: { label: string; value: string; hint?: string; delta?: Delta; muted?: boolean; tag?: string; tone?: Tone }) {
+  label, value, hint, delta, muted, tag, tone = "neutral", goodOnly,
+}: { label: string; value: string; hint?: string; delta?: Delta; muted?: boolean; tag?: string; tone?: Tone; /** Hide the change line when it is a decline (client view). */ goodOnly?: boolean }) {
   return (
     <div className={`card kpi tone-${tone}`}>
       <div className="label">
@@ -70,17 +79,18 @@ export function Kpi({
       </div>
       <div className={`value tnum${muted ? " muted" : ""}`}>{value}</div>
       {hint && <div className="hint">{hint}</div>}
-      <DeltaLine d={delta} />
+      <DeltaLine d={delta} goodOnly={goodOnly} />
     </div>
   );
 }
 
-function DeltaLine({ d }: { d: Delta }) {
+function DeltaLine({ d, goodOnly }: { d: Delta; goodOnly?: boolean }) {
   if (!d || d.now == null || d.prev == null || d.prev === 0) return null;
   const change = (d.now - d.prev) / d.prev;
   if (!isFinite(change)) return null;
   const up = change > 0;
   const good = d.lowerIsBetter ? !up : up;
+  if (goodOnly && !good && Math.abs(change) >= 0.005) return null;
   if (Math.abs(change) < 0.005) return <div className="delta">No change vs prior period</div>;
   return (
     <div className="delta tnum">
