@@ -39,7 +39,7 @@ const no = (v: string) => String(v).trim().toLowerCase() === "no";
  * month, so they use every month that starts inside the window, plus the month the window ends in.
  */
 export function windowFor(d: Data, p: Period) {
-  const latest = d.adsThrough;
+  const latest = d.today > d.adsThrough ? d.today : d.adsThrough;
   let since: string, until: string;
   if (p.range === "custom") { since = p.from!; until = p.to!; }
   else if (p.range === "max") { since = START; until = latest; }
@@ -127,17 +127,19 @@ export function daily(d: Data, since: string, until: string) {
 
 /** This month's goals: completed intros and new monthly value won. */
 export function goals(d: Data) {
-  const m = d.adsThrough.slice(0, 7);
+  const m = d.today.slice(0, 7);
   const st = introStats(d.intros.filter((r) => r.month === m));
   const won = d.wins.filter((w) => w.close_month === m);
-  const day = Number(d.adsThrough.slice(8, 10));
+  const day = Number(d.today.slice(8, 10));
   const [y, mo] = m.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   const monthSpend = sum(d.ads.filter((r) => r.day.startsWith(m)), (r) => r.spend);
   const perDay = day ? monthSpend / day : 0;
   // Pace from the last 7 days, so a budget change mid-month shows up in the projection.
-  const last7Since = addDays(d.adsThrough, -6);
-  const last7 = sum(d.ads.filter((r) => r.day >= last7Since && r.day <= d.adsThrough), (r) => r.spend) / 7;
+  // Last 7 full days: leave out today when Meta data includes it, since today is still spending.
+  const last7Until = d.adsThrough >= d.today ? addDays(d.today, -1) : d.adsThrough;
+  const last7Since = addDays(last7Until, -6);
+  const last7 = sum(d.ads.filter((r) => r.day >= last7Since && r.day <= last7Until), (r) => r.spend) / 7;
   const daysLeft = daysInMonth - day;
   return {
     month: m,
@@ -261,7 +263,7 @@ export function months(d: Data) {
 
 /** Intros booked vs completed each month, with Cristina's bonus. */
 export function bonus(d: Data) {
-  const ms = [...new Set([...d.intros.map((r) => r.month), ...d.wins.map((w) => w.close_month)])].filter((m) => m >= SHEET_START && m <= d.adsThrough.slice(0, 7)).sort();
+  const ms = [...new Set([...d.intros.map((r) => r.month), ...d.wins.map((w) => w.close_month)])].filter((m) => m >= SHEET_START && m <= d.today.slice(0, 7)).sort();
   return ms.map((m) => {
     const st = introStats(d.intros.filter((r) => r.month === m));
     const goal = INTRO_GOALS[m] ?? DEFAULT_INTRO_GOAL;

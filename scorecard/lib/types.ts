@@ -92,6 +92,8 @@ export type Data = {
   liveUpdated: { intros: string; triage: string };
   ads: AdRow[];
   adsThrough: string;
+  /** Today in Eastern time: ranges and "this month" follow the calendar, not the last day of Meta data. */
+  today: string;
   adsLive: boolean;
   adsSavedAt?: string;
   intros: Intro[];

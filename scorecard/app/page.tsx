@@ -87,7 +87,7 @@ function Overview({ d, period }: { d: Data; period: Period }) {
           {g.budget ? <div className="goal-track"><div className={`goal-bar${g.projected > g.budget ? " over" : ""}`} style={{ width: `${Math.min(100, (g.monthSpend / g.budget) * 100)}%` }} /></div> : null}
         </div>
         <div className="card kpi tone-spend">
-          <div className="label">On track to spend by the {g.daysInMonth}th</div>
+          <div className="label">On track to spend by the {g.daysInMonth}{g.daysInMonth === 31 ? "st" : "th"}</div>
           <div className="value tnum">{usd(g.onTrack)}{g.budget ? <span style={{ fontSize: 16, color: "var(--text-3)", fontWeight: 500 }}> / {usd(g.budget)}</span> : null}</div>
           <div className="hint">{usd(g.monthSpend)} so far + {usd(g.last7)} a day (last 7 days' pace) × {g.daysLeft} day{g.daysLeft === 1 ? "" : "s"} left</div>
           {g.budget ? <div className="goal-track"><div className={`goal-bar${g.onTrack > g.budget ? " over" : ""}`} style={{ width: `${Math.min(100, (g.onTrack / g.budget) * 100)}%` }} /></div> : null}
@@ -385,7 +385,7 @@ function Intros({ d }: { d: Data }) {
   const b = bonus(d);
   const total = b.reduce((s, x) => s + x.total, 0);
   const cur = b[b.length - 1];
-  const current = d.adsThrough.slice(0, 7);
+  const current = d.today.slice(0, 7);
   return (
     <>
       <div className="grid kpis">

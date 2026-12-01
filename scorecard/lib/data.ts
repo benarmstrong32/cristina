@@ -67,6 +67,7 @@ export async function getData(): Promise<Data> {
     creatives,
     adDaily,
     adWindows,
+    today: todayET(),
     applicants: people.people as Applicant[],
     wonContacts,
     applicantsSavedAt: people.savedAt as string | undefined,
