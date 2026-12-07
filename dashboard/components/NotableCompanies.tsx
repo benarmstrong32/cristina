@@ -58,6 +58,7 @@ export function NotableCompanies({ content, people, since, until, stars }: { con
                 <span className="notable-company">{p.company || p.name}</span>
                 <span className="pill good">{status(p)}</span>
               </div>
+              {stars.canStar && <div className="research-pending">Research in progress: Claude will add company details here.</div>}
               <div className="notable-lead">{p.name}{role && <> · <span>{role}</span></>}</div>
               {p.challenge && <p><strong>Biggest challenge:</strong> {p.challenge}</p>}
               {p.notes && <p>{p.notes}</p>}

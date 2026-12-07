@@ -546,3 +546,4 @@ a { color: inherit; }
 .notable-card.with-star .notable-head { padding-right: 30px; }
 .name-cell { display: inline-flex; align-items: center; gap: 4px; }
 .name-cell .star { margin-left: -6px; }
+.research-pending { margin: 6px 0 2px; font-size: 13.5px; color: var(--orange, #FF7E00); font-weight: 600; }

@@ -1,7 +1,7 @@
 // Starred people ("highly qualified prospects"), stored in Vercel Blob so the
 // whole team shares them. Only an opaque hash of each person is stored.
 import { createHash } from "node:crypto";
-import { list, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 
 const file = (clientId: string) => `stars/${clientId}.json`;
 
@@ -10,26 +10,30 @@ export function starId(clientId: string, personKey: string) {
   return createHash("sha256").update(`${clientId}:${personKey}`).digest("hex").slice(0, 24);
 }
 
-/** The saved star ids, or null if nothing has been saved yet (use the default list). */
-export async function getStars(clientId: string): Promise<string[] | null> {
+/** Read a private JSON file from the Blob store (null if missing or not configured). */
+export async function readJson<T>(pathname: string): Promise<T | null> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
   try {
-    const { blobs } = await list({ prefix: file(clientId), limit: 1 });
-    const b = blobs.find((x) => x.pathname === file(clientId));
-    if (!b) return null;
-    const res = await fetch(`${b.url}?v=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    const ids = await res.json();
-    return Array.isArray(ids) ? ids.filter((x) => typeof x === "string") : null;
+    const r = await get(pathname, { access: "private", useCache: false });
+    if (!r || !r.stream) return null;
+    return JSON.parse(await new Response(r.stream).text()) as T;
   } catch {
     return null;
   }
 }
 
+export async function writeJson(pathname: string, value: unknown) {
+  await put(pathname, JSON.stringify(value), { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
+}
+
+/** The saved star ids, or null if nothing has been saved yet (use the default list). */
+export async function getStars(clientId: string): Promise<string[] | null> {
+  const ids = await readJson<unknown>(file(clientId));
+  return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : null;
+}
+
 export async function saveStars(clientId: string, ids: string[]) {
-  await put(file(clientId), JSON.stringify([...new Set(ids)]), {
-    access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60,
-  });
+  await writeJson(file(clientId), [...new Set(ids)]);
 }
 
 export type StarState = { clientId: string; ids: Record<string, string>; starred: string[]; canStar: boolean };

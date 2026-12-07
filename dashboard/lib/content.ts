@@ -27,7 +27,15 @@ async function read<T>(file: string): Promise<T | null> {
 }
 
 export const getNextSteps = () => read<NextStepsContent>("next-steps.json");
-export const getNotable = () => read<NotableContent>("notable-companies.json");
+/** Prospect research: the saved file, with anything added later in the Blob store layered on top. */
+export async function getNotable(clientId = "new-velocity"): Promise<NotableContent | null> {
+  const { readJson } = await import("./stars");
+  const [file, extra] = await Promise.all([read<NotableContent>("notable-companies.json"), readJson<NotableContent>(`research/${clientId}.json`)]);
+  if (!extra) return file;
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "");
+  const added = new Set(extra.items.map((i) => norm(i.lead)));
+  return { asOf: extra.asOf > (file?.asOf ?? "") ? extra.asOf : file!.asOf, items: [...extra.items, ...(file?.items ?? []).filter((i) => !added.has(norm(i.lead)))] };
+}
 export type PersonNotes = { asOf: string; notes: Record<string, string> };
 /** Short notes about individual people, keyed by lowercase email. */
 export const getPersonNotes = () => read<PersonNotes>("person-notes.json");
