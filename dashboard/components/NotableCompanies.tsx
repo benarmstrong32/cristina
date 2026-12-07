@@ -1,15 +1,14 @@
 import type { NotableContent } from "@/lib/content";
 import type { Person } from "@/lib/types";
 import type { StarState } from "@/lib/stars";
-import { shortDate } from "@/lib/format";
 import { StarButton } from "./StarButton";
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
-/** Starred people who came in during the selected period. */
-export function prospectsInRange(people: Person[], stars: StarState, since: string, until: string) {
+/** Starred people, whatever the date range (newest first). */
+export function prospectsInRange(people: Person[], stars: StarState, _since?: string, _until?: string) {
   const on = new Set(stars.starred);
-  return people.filter((p) => on.has(stars.ids[p.person]) && p.first_date >= since && p.first_date <= until);
+  return people.filter((p) => on.has(stars.ids[p.person]));
 }
 
 function status(p: Person) {
@@ -28,9 +27,9 @@ export function NotableCompanies({ content, people, since, until, stars }: { con
   const list = prospectsInRange(people, stars, since, until);
   return (
     <>
-      <h2 className="section">Highly qualified prospects <span className="sub">{stars.canStar ? "star anyone in the People table to add them here" : "the prospects we’d prioritize"} · {shortDate(since)} – {shortDate(until)}</span></h2>
+      <h2 className="section">Highly qualified prospects <span className="sub">{stars.canStar ? "star anyone in the People table to add them here" : "the prospects we’d prioritize"} · newest first</span></h2>
       {list.length === 0 ? (
-        <p className="note">No highly qualified prospects came in during this period. Choose a longer date range to see earlier ones.</p>
+        <p className="note">No highly qualified prospects yet.{stars.canStar ? " Star someone in the People table to add them." : ""}</p>
       ) : (
       <div className="grid kpis notable">
         {list.map((p) => {
