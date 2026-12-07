@@ -67,12 +67,12 @@ export default async function TeamView({
             </>
           )}
 
-          {tab === "people" && <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} />}
+          {tab === "people" && <PeopleTable people={snap.people} showTracking clientId={client.id} notes={(await getPersonNotes())?.notes} />}
 
           {tab === "sources" && (
             <>
               <p className="period">The ad each lead clicked, from GoHighLevel’s tracking. {snap.people.filter((p) => !p.ad_id).length} people have no ad recorded (organic, direct, or tracking lost); they’re listed under People.</p>
-              <AdsByLead people={snap.people} creatives={creatives} metaAccountId={client.metaAdAccountId} ghlLocationId={client.ghlLocationId} />
+              <AdsByLead people={snap.people} creatives={creatives} clientId={client.id} />
             </>
           )}
 

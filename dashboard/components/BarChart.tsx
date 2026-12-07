@@ -5,8 +5,8 @@ type Point = { date: string; value: number };
 
 /** Daily bar chart: thin bars, 4px rounded tops anchored to baseline, hover tooltip. */
 export function BarChart({
-  data, color, format, label,
-}: { data: Point[]; color: string; format: "usd" | "int"; label: string }) {
+  data, color, format, label, tipPrefix = "",
+}: { data: Point[]; color: string; format: "usd" | "int"; label: string; tipPrefix?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const W = 560, H = 180, padL = 44, padB = 22, padT = 8;
   const max = Math.max(1, ...data.map((d) => d.value));
@@ -66,7 +66,7 @@ export function BarChart({
             top: `${((padT + plotH - (h.value / nice) * plotH) / H) * 100}%`,
           }}
         >
-          {short(h.date)} · {fmt(h.value)}
+          {tipPrefix}{short(h.date)} · {fmt(h.value)}
         </div>
       )}
     </div>

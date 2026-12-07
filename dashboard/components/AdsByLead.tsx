@@ -1,19 +1,14 @@
 import type { Person } from "@/lib/types";
 import type { AdCreative } from "@/lib/data";
-
-const metaLink = (accountId: string, adId: string) =>
-  `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${accountId}&selected_ad_ids=${adId}`;
-export const ghlLink = (locationId: string, contactId: string) =>
-  `https://app.gohighlevel.com/v2/location/${locationId}/contacts/detail/${contactId}`;
+import { CallStatus } from "./CallStatus";
 
 function step(p: Person) {
-  if (p.call !== "—") return `${p.funnel_a} · call ${p.call.toLowerCase()}`;
   return p.funnel_a === "—" ? (p.funnel_b !== "—" ? "Funnel B opt-in" : "Lead") : p.funnel_a;
 }
 
 /** One card per ad: the creative, its links, and every person it brought in. */
-export function AdsByLead({ people, creatives, metaAccountId, ghlLocationId }: {
-  people: Person[]; creatives: Record<string, AdCreative>; metaAccountId: string; ghlLocationId: string;
+export function AdsByLead({ people, creatives, clientId }: {
+  people: Person[]; creatives: Record<string, AdCreative>; clientId: string;
 }) {
   const groups = new Map<string, Person[]>();
   // Only people GoHighLevel can tie to a specific ad.
@@ -37,11 +32,6 @@ export function AdsByLead({ people, creatives, metaAccountId, ghlLocationId }: {
               <div className="ad-meta">
                 {adId ? <>{list[0].adset_name}{c?.format ? ` · ${c.format}` : ""} · {list.length} {list.length === 1 ? "person" : "people"}</> : "These people arrived without ad tracking, so GoHighLevel can’t say which ad they saw."}
               </div>
-              {adId && (
-                <div className="ad-links">
-                  <a href={metaLink(metaAccountId, adId)} target="_blank" rel="noreferrer">Open in Meta Ads Manager ↗</a>
-                </div>
-              )}
               {c?.body && (
                 <details className="ad-copy">
                   <summary>Ad copy</summary>
@@ -54,7 +44,7 @@ export function AdsByLead({ people, creatives, metaAccountId, ghlLocationId }: {
                     <tr key={p.person}>
                       <td><strong>{p.name}</strong></td>
                       <td className="muted">{step(p)}</td>
-                      <td className="r">{p.contact_id ? <a href={ghlLink(ghlLocationId, p.contact_id)} target="_blank" rel="noreferrer">Open in GHL ↗</a> : null}</td>
+                      <td className="r">{p.call_id ? <>Call: <CallStatus clientId={clientId} eventId={p.call_id} status={p.call_status || "confirmed"} label={p.call} /></> : p.call !== "—" ? `Call: ${p.call}` : null}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -527,3 +527,13 @@ a { color: inherit; }
 .kpi.highlight .value { color: #fff; }
 .kpi.highlight .hint { color: #c9dcf2; }
 .brand-logo { height: 62px; }
+
+.callout-list-label { margin: 2px 0 8px; font-size: 16.5px; }
+.call-edit { display: inline-flex; align-items: center; gap: 6px; }
+.call-edit select { font: inherit; font-size: 14px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--box-edge, #95D3FF); background: var(--surface, #fff); color: inherit; cursor: pointer; }
+.call-edit select:disabled { opacity: .6; cursor: progress; }
+.call-edit .call-err { color: var(--orange, #FF7E00); font-size: 13px; }
+.trend .trend-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.trend .trend-tabs button { font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--box-edge, #95D3FF); background: transparent; color: inherit; cursor: pointer; }
+.trend .trend-tabs button.on { background: #0098F0; border-color: #0098F0; color: #fff; }
+.trend .hint { margin: 8px 0 0; }

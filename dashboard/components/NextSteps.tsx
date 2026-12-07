@@ -22,6 +22,7 @@ export function NextSteps({ snap, content: NEXT_STEPS }: { snap: Snapshot; conte
         <div className="card callout">
           <div className="callout-title">{NEXT_STEPS.callout.title}</div>
           <p className="callout-lead">{NEXT_STEPS.callout.lead}</p>
+          {NEXT_STEPS.callout.listLabel && <p className="callout-list-label"><strong>{NEXT_STEPS.callout.listLabel}</strong></p>}
           <ul>{NEXT_STEPS.callout.points.map((pt) => <li key={pt.slice(0, 24)}>{pt}</li>)}</ul>
         </div>
       )}

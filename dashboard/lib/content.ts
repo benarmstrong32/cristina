@@ -7,7 +7,7 @@ export type NextStepsContent = {
   asOf: string;
   /** Meta ad ids to list under "Turned off ads" on the client Ads tab. */
   turnedOffAds?: string[];
-  callout?: { title: string; lead: string; points: string[] };
+  callout?: { title: string; lead: string; listLabel?: string; points: string[] };
   highlights?: { title: string; period: string; note?: string; items: { stat: string; title: string; detail: string }[] };
   recentChanges: { title: string; detail: string; note?: string }[];
   learningPhase: { title: string; body: string[] };

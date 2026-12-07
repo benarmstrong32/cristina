@@ -6,6 +6,7 @@ import { AdsTable } from "./AdsTable";
 import { AdsByLead } from "./AdsByLead";
 import { NextSteps } from "./NextSteps";
 import { NotableCompanies } from "./NotableCompanies";
+import { TrendChart } from "./TrendChart";
 import type { AdCreative } from "@/lib/data";
 import type { ClientConfig } from "@/config/clients";
 import type { NextStepsContent, NotableContent, PersonNotes } from "@/lib/content";
@@ -38,6 +39,9 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
         <Kpi tone="booked" label="Booked Calls" value={num(k.booked)} hint="Applicants who booked a call with Chris (cancellations excluded)" goodOnly delta={{ now: k.booked, prev: prevOf(k.booked, k.booked_chg) }} />
         <Kpi tone="cost" label="Cost Per Booked Call" value={usd(k.cost_per_booked)} hint="Ad spend ÷ booked calls" goodOnly delta={{ now: k.cost_per_booked, prev: prevOf(k.cost_per_booked, k.cost_per_booked_chg), lowerIsBetter: true }} />
       </div>
+
+      <h2 className="section">Campaign trends <span className="sub">week by week since the ads started (not affected by the date range)</span></h2>
+      <TrendChart daily={snap.daily} start={snap.daily.find((d) => d.spend > 0)?.date} />
 
       {snap.highlights.length > 0 && (
         <>
@@ -75,16 +79,16 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       </>)}
 
       {view === "people" && (<>
-      <NotableCompanies content={notable} />
+      <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} />
 
       <h2 className="section">People <span className="sub">everyone who entered either funnel since the ads started, and the furthest step they reached</span></h2>
-      <PeopleTable people={snap.people} notes={personNotes?.notes} />
+      <PeopleTable people={snap.people} notes={personNotes?.notes} clientId={client.id} />
 
       </>)}
 
       {view === "sources" && (<>
       <h2 className="section">Which ad each lead came from <span className="sub">the ad each person clicked before entering the funnel, from GoHighLevel’s tracking</span></h2>
-      <AdsByLead people={snap.people} creatives={creatives} metaAccountId={client.metaAdAccountId} ghlLocationId={client.ghlLocationId} />
+      <AdsByLead people={snap.people} creatives={creatives} clientId={client.id} />
 
       </>)}
 

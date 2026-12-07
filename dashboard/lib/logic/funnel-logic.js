@@ -210,7 +210,10 @@ dash.calc('people', {
       const byTime = [...list].sort((a, b) => a.at.localeCompare(b.at));
       const ad_id = (byTime.find((a) => a.ad_id) || {}).ad_id || '';
       const main = byTime.find((a) => ['Completed application', 'Started application only', 'Lead tagged'].includes(a.action)) || byTime[0];
-      return { person, name: list[0].name, first_date: first, ad_id, contact_id: main.contact_id, lead_tag: has(list, 'Lead tagged') ? 'Yes' : 'No', ...answers, funnel_a: funnelA, funnel_b: has(list, 'Purchased X-Ray course') ? 'Purchased course' : has(list, 'Funnel B opt-in') ? 'Opted in' : has(list, 'Re-routed to Funnel B') ? 'Did not opt in' : has(list, 'Booked call') ? 'Funnel A qualified' : has(list, 'Qualified') ? 'Nurture Funnel A lead' : has(list, 'Started application only') ? 'Research lead for email or phone number & make a manual reach out if possible' : '—', call, sales, from_ads: list.some((a) => a.from_ads === 'Yes') ? 'Facebook/Instagram' : 'Not tracked' };
+      const lastCall = list.filter((a) => a.call_id && (a.action === 'Booked call' || a.action === 'Cancelled call')).sort((a, b) => (b.call_at || '').localeCompare(a.call_at || ''))[0];
+      const callActs = lastCall ? list.filter((a) => a.call_id === lastCall.call_id).map((a) => a.action) : [];
+      const call_status = !lastCall ? '' : callActs.includes('Cancelled call') ? 'cancelled' : callActs.includes('Attended call') ? 'showed' : callActs.includes('No-show') ? 'noshow' : 'confirmed';
+      return { person, name: list[0].name, first_date: first, ad_id, contact_id: main.contact_id, call_id: lastCall ? lastCall.call_id : '', call_status, lead_tag: has(list, 'Lead tagged') ? 'Yes' : 'No', ...answers, funnel_a: funnelA, funnel_b: has(list, 'Purchased X-Ray course') ? 'Purchased course' : has(list, 'Funnel B opt-in') ? 'Opted in' : has(list, 'Re-routed to Funnel B') ? 'Did not opt in' : has(list, 'Booked call') ? 'Funnel A qualified' : has(list, 'Qualified') ? 'Nurture Funnel A lead' : has(list, 'Started application only') ? 'Research lead for email or phone number & make a manual reach out if possible' : '—', call, sales, from_ads: list.some((a) => a.from_ads === 'Yes') ? 'Facebook/Instagram' : 'Not tracked' };
     }).sort((a, b) => b.first_date.localeCompare(a.first_date));
   },
 });
@@ -301,7 +304,21 @@ dash.calc('daily', {
   fn: (days, actions) => {
     const count = new Map();
     for (const a of actions) if (a.action === 'Completed application') count.set(a.date, (count.get(a.date) || 0) + 1);
-    return days.map((d) => ({ date: d.date, spend: d.spend, applications: count.get(d.date) || 0 })).sort((a, b) => a.date.localeCompare(b.date));
+    // Per-day people counts for the campaign trend chart.
+    const ENTRY = ['Lead tagged', 'Started application only', 'Completed application', 'Funnel B opt-in'];
+    const firstIn = new Map();
+    for (const a of actions) if (ENTRY.includes(a.action) && a.date && (!firstIn.has(a.person) || a.date < firstIn.get(a.person))) firstIn.set(a.person, a.date);
+    const tally = (dates) => { const m = new Map(); for (const d of dates) m.set(d, (m.get(d) || 0) + 1); return m; };
+    const leads = tally(firstIn.values());
+    const uniq = (act) => { const seen = new Map(); for (const a of actions) if (a.action === act && a.date && (!seen.has(a.person) || a.date < seen.get(a.person))) seen.set(a.person, a.date); return tally(seen.values()); };
+    const qualified = uniq('Qualified'), booked = uniq('Booked call');
+    const dates = new Set([...days.map((d) => d.date), ...leads.keys(), ...qualified.keys(), ...booked.keys()]);
+    const byDay = new Map(days.map((d) => [d.date, d]));
+    return [...dates].sort().map((date) => {
+      const d = byDay.get(date) || {};
+      return { date, spend: d.spend || 0, applications: count.get(date) || 0, link_clicks: d.link_clicks || 0, impressions: d.impressions || 0,
+        leads: leads.get(date) || 0, qualified: qualified.get(date) || 0, booked: booked.get(date) || 0 };
+    });
   },
 });
 

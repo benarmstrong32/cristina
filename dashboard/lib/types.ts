@@ -24,7 +24,7 @@ export type Snapshot = {
   metaSavedAt?: string;
   kpis: KpiRow[];
   highlights: { key: string; value: string; detail: string }[];
-  daily: { date: string; spend: number; applications: number }[];
+  daily: { date: string; spend: number; applications: number; link_clicks?: number; impressions?: number; leads?: number; qualified?: number; booked?: number }[];
   people: Person[];
   calls: { id: string; name: string; booked_date: string; call_at: string; start_label: string; outcome: string }[];
   adTable: { ad_id: string; ad_name: string; adset_name: string; status: string; spend: number; impressions: number; ctr: number | null; cpc: number | null; meta_leads: number; ghl_submissions: number; qualified: number }[];
@@ -38,4 +38,5 @@ export type Person = {
   email: string; phone: string; company: string; role: string; team_size: string; challenge: string;
   budget: string; timeline: string; decision_maker: string; training: string; notes: string;
   funnel_a: string; funnel_b: string; call: string; sales: string; from_ads: string;
+  call_id?: string; call_status?: string;
 };
