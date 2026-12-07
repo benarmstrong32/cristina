@@ -1,6 +1,5 @@
 import type { Person, Snapshot } from "@/lib/types";
 import { shortDate } from "@/lib/format";
-import { CallStatus } from "./CallStatus";
 
 const pill = (v: string, good: string[], warn: string[], bad: string[] = []) =>
   v === "—" ? undefined : good.includes(v) ? "pill good" : warn.includes(v) ? "pill warn" : bad.includes(v) ? "pill bad" : "pill";
@@ -27,7 +26,7 @@ function phone(v: string) {
 }
 
 /** Everyone who entered either funnel: furthest step reached plus everything they told us on the form. */
-export function PeopleTable({ people, showTracking, notes = {}, clientId }: { people: Snapshot["people"]; showTracking?: boolean; notes?: Record<string, string>; clientId?: string }) {
+export function PeopleTable({ people, showTracking, notes = {} }: { people: Snapshot["people"]; showTracking?: boolean; notes?: Record<string, string> }) {
   // Only show answer columns that someone actually filled in.
   // The client view is trimmed: no budget answer, no sales outcome.
   const team = !!showTracking;
@@ -58,7 +57,7 @@ export function PeopleTable({ people, showTracking, notes = {}, clientId }: { pe
               </td>
               <td><span className={pill(p.funnel_a, ["Completed · qualified"], ["Started, did not finish"])}>{p.funnel_a}</span></td>
               <td className={p.funnel_b.length > 30 ? "wrap" : undefined}>{["Opted in", "Funnel A qualified", "Purchased course"].includes(p.funnel_b) ? <span className="pill good">{p.funnel_b}</span> : p.funnel_b === "—" ? p.funnel_b : <span className="pill warn">{p.funnel_b}</span>}</td>
-              <td>{clientId && p.call_id ? <CallStatus clientId={clientId} eventId={p.call_id} status={p.call_status || "confirmed"} label={p.call} /> : <span className={pill(p.call, ["Attended"], ["Booked · nurturing lead"], ["No-show"])}>{p.call}</span>}</td>
+              <td><span className={pill(p.call, ["Attended"], ["Booked · nurturing lead"], ["No-show"])}>{p.call}</span></td>
               {team && <td><span className={pill(p.sales, ["Customer"], [], ["Lost"])}>{p.sales}</span></td>}
               {cols.map((c) => {
                 const v = String(p[c.key] ?? "");

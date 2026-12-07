@@ -67,7 +67,7 @@ export default async function TeamView({
             </>
           )}
 
-          {tab === "people" && <PeopleTable people={snap.people} showTracking clientId={client.id} notes={(await getPersonNotes())?.notes} />}
+          {tab === "people" && <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} />}
 
           {tab === "sources" && (
             <>

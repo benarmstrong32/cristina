@@ -23,7 +23,7 @@ export type Snapshot = {
   metaLive?: boolean;
   metaSavedAt?: string;
   kpis: KpiRow[];
-  highlights: { key: string; value: string; detail: string }[];
+  highlights: Partial<Record<"7d" | "30d" | "max", { key: string; value: string; detail: string }[]>> | { key: string; value: string; detail: string }[];
   daily: { date: string; spend: number; applications: number; link_clicks?: number; impressions?: number; leads?: number; qualified?: number; booked?: number }[];
   people: Person[];
   calls: { id: string; name: string; booked_date: string; call_at: string; start_label: string; outcome: string }[];

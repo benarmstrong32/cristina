@@ -43,11 +43,16 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       <h2 className="section">Campaign trends <span className="sub">week by week since the ads started (not affected by the date range)</span></h2>
       <TrendChart daily={snap.daily} start={snap.daily.find((d) => d.spend > 0)?.date} />
 
-      {snap.highlights.length > 0 && (
+      {(() => {
+        const all = snap.highlights;
+        const r = k.range === "7d" || k.range === "30d" ? k.range : "max";
+        const list = Array.isArray(all) ? all : (all[r] ?? all.max ?? []);
+        const sub = r === "max" ? "best results since the campaign started" : `best results in this period (${r === "7d" ? "last 7 days" : "last 30 days"})`;
+        return list.length > 0 && (
         <>
-          <h2 className="section">Highlights <span className="sub">best results since the campaign started</span></h2>
+          <h2 className="section">Highlights <span className="sub">{sub}</span></h2>
           <div className="grid kpis">
-            {snap.highlights.map((h) => (
+            {list.map((h) => (
               <div className="card kpi highlight" key={h.key}>
                 <div className="label">{HIGHLIGHT_LABELS[h.key] ?? h.key}</div>
                 <div className="value hl tnum">{h.value}</div>
@@ -56,7 +61,8 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
             ))}
           </div>
         </>
-      )}
+        );
+      })()}
 
       </>)}
 
@@ -82,7 +88,7 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} />
 
       <h2 className="section">People <span className="sub">everyone who entered either funnel since the ads started, and the furthest step they reached</span></h2>
-      <PeopleTable people={snap.people} notes={personNotes?.notes} clientId={client.id} />
+      <PeopleTable people={snap.people} notes={personNotes?.notes} />
 
       </>)}
 

@@ -1,6 +1,5 @@
 import type { Person } from "@/lib/types";
 import type { AdCreative } from "@/lib/data";
-import { CallStatus } from "./CallStatus";
 
 function step(p: Person) {
   return p.funnel_a === "—" ? (p.funnel_b !== "—" ? "Funnel B opt-in" : "Lead") : p.funnel_a;
@@ -8,7 +7,7 @@ function step(p: Person) {
 
 /** One card per ad: the creative, its links, and every person it brought in. */
 export function AdsByLead({ people, creatives, clientId }: {
-  people: Person[]; creatives: Record<string, AdCreative>; clientId: string;
+  people: Person[]; creatives: Record<string, AdCreative>; clientId?: string;
 }) {
   const groups = new Map<string, Person[]>();
   // Only people GoHighLevel can tie to a specific ad.
@@ -44,7 +43,7 @@ export function AdsByLead({ people, creatives, clientId }: {
                     <tr key={p.person}>
                       <td><strong>{p.name}</strong></td>
                       <td className="muted">{step(p)}</td>
-                      <td className="r">{p.call_id ? <>Call: <CallStatus clientId={clientId} eventId={p.call_id} status={p.call_status || "confirmed"} label={p.call} /></> : p.call !== "—" ? `Call: ${p.call}` : null}</td>
+                      <td className="r">{p.call !== "—" ? `Call: ${p.call.toLowerCase()}` : null}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -61,6 +61,11 @@ async function liveMeta(c: ClientConfig, meta: string) {
     graph(`act_${c.metaAdAccountId}/insights?level=adset&date_preset=maximum&fields=adset_id,adset_name,spend,impressions,inline_link_clicks,actions`, meta),
     graph(`act_${c.metaAdAccountId}/adsets?fields=id,name,effective_status,start_time,daily_budget`, meta),
   ]);
+  const windowed = async (preset: string) => {
+    const r = await graph(`act_${c.metaAdAccountId}/insights?level=ad&date_preset=${preset}&fields=ad_id,ad_name,adset_name,spend,impressions,inline_link_clicks`, meta);
+    return { since: r[0]?.date_start ?? "", until: r[0]?.date_stop ?? "", ad_entities: r.map((x) => ({ id: x.ad_id, name: x.ad_name, adset_name: x.adset_name, amount_spent: x.spend, impressions: x.impressions, link_click: x.inline_link_clicks })) };
+  };
+  const [ads7, ads30] = await Promise.all([windowed("last_7d"), windowed("last_30d")]);
   const status = new Map(adStatus.map((a) => [a.id, a.effective_status]));
   const setStats = new Map(setRows.map((r) => [r.adset_id, r]));
   const metaAdsets = { ad_entities: setInfo.map((s) => { const r = setStats.get(s.id) || {}; return { id: s.id, name: s.name, effective_status: s.effective_status, start_time: s.start_time, daily_budget: s.daily_budget ? Number(s.daily_budget) / 100 : 0, amount_spent: r.spend, impressions: r.impressions, link_click: r.inline_link_clicks, lead: act(r.actions, "lead") }; }) };
@@ -70,11 +75,13 @@ async function liveMeta(c: ClientConfig, meta: string) {
     meta_daily: await rowsFrom("meta_daily", [metaDaily]),
     meta_ads: await rowsFrom("meta_ads", [metaAds]),
     meta_adsets: await rowsFrom("meta_adsets", [metaAdsets]),
+    meta_ads_7d: await rowsFrom("meta_ads_7d", [ads7]),
+    meta_ads_30d: await rowsFrom("meta_ads_30d", [ads30]),
   };
 }
 
 /** Saved Meta rows (data/snapshot/meta-saved.json), refreshed through Claude's Meta connector. */
-async function savedMeta(): Promise<{ savedAt: string; meta_daily: any[]; meta_ads: any[]; meta_adsets: any[] }> {
+async function savedMeta(): Promise<{ savedAt: string; meta_daily: any[]; meta_ads: any[]; meta_adsets: any[]; meta_ads_7d?: any[]; meta_ads_30d?: any[] }> {
   const { readFile } = await import("node:fs/promises");
   const path = await import("node:path");
   return JSON.parse(await readFile(path.join(process.cwd(), "data", "snapshot", "meta-saved.json"), "utf8"));
@@ -86,13 +93,13 @@ export async function fetchLive(c: ClientConfig, meta: string | undefined, ghlTo
   const until = "2030-12-31";
 
   let metaSavedAt: string | undefined;
-  let metaRows: { meta_daily: any[]; meta_ads: any[]; meta_adsets: any[] };
+  let metaRows: { meta_daily: any[]; meta_ads: any[]; meta_adsets: any[]; meta_ads_7d: any[]; meta_ads_30d: any[] };
   if (meta) {
     metaRows = await liveMeta(c, meta);
   } else {
     const saved = await savedMeta();
     metaSavedAt = saved.savedAt;
-    metaRows = { meta_daily: saved.meta_daily, meta_ads: saved.meta_ads, meta_adsets: saved.meta_adsets };
+    metaRows = { meta_daily: saved.meta_daily, meta_ads: saved.meta_ads, meta_adsets: saved.meta_adsets, meta_ads_7d: saved.meta_ads_7d ?? [], meta_ads_30d: saved.meta_ads_30d ?? [] };
   }
 
   // GoHighLevel.

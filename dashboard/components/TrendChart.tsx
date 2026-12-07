@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BarChart } from "./BarChart";
+import { LineChart } from "./LineChart";
 
 type Day = { date: string; spend: number; link_clicks?: number; leads?: number; qualified?: number; booked?: number };
 type Metric = { key: string; label: string; format: "usd" | "int"; color: string; value: (w: Week) => number | null; note: string };
@@ -10,9 +10,6 @@ const METRICS: Metric[] = [
   { key: "leads", label: "Leads", format: "int", color: "#0098F0", value: (w) => w.leads, note: "People who came in through the application page each week" },
   { key: "qualified", label: "Qualified applicants", format: "int", color: "#0D223F", value: (w) => w.qualified, note: "Applicants who passed the qualifying questions each week" },
   { key: "booked", label: "Booked calls", format: "int", color: "#FF7E00", value: (w) => w.booked, note: "Applicants who booked a call with Chris each week" },
-  { key: "clicks", label: "Link clicks", format: "int", color: "#00AEEF", value: (w) => w.clicks, note: "Clicks from the ads to the application page each week" },
-  { key: "cpc", label: "Cost per click", format: "usd", color: "#00AEEF", value: (w) => (w.clicks ? w.spend / w.clicks : null), note: "Ad spend ÷ link clicks each week. Lower is better" },
-  { key: "spend", label: "Ad spend", format: "usd", color: "#0098F0", value: (w) => w.spend, note: "Spent on Meta ads each week" },
 ];
 
 /** Monday that starts the week containing `d` (YYYY-MM-DD). */
@@ -43,8 +40,8 @@ export function TrendChart({ daily, start }: { daily: Day[]; start?: string }) {
           <button key={x.key} role="tab" aria-selected={x.key === key} className={x.key === key ? "on" : undefined} onClick={() => setKey(x.key)}>{x.label}</button>
         ))}
       </div>
-      <BarChart data={data} color={m.color} format={m.format} label={`${m.label} per week`} tipPrefix="Week of " />
-      <p className="hint">{m.note}. Each bar is one week (Monday to Sunday); the latest week may still be in progress.</p>
+      <LineChart data={data} color={m.color} label={`${m.label} per week`} tipPrefix="Week of " />
+      <p className="hint">{m.note}. Each point is one week (Monday to Sunday); the latest week may still be in progress.</p>
     </div>
   );
 }

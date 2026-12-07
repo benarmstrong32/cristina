@@ -23,6 +23,15 @@ dash.loader('meta_ads', { description: 'Reads one row per ad out of the Meta Ads
   return list.map((r) => ({ ad_id: String(r.id), ad_name: r.name, adset_name: r.adset_name, status: r.effective_status, spend: n(r.amount_spent), impressions: n(r.impressions), link_clicks: n(r.link_click), meta_leads: n(r.lead) }));
 }});
 
+const adsWindow = ({ answer }) => {
+  const list = typeof answer.ad_entities === 'string' ? JSON.parse(answer.ad_entities) : answer.ad_entities;
+  if (!Array.isArray(list)) throw new Error((answer.error && (answer.error.message || answer.error)) || 'Meta returned no rows');
+  const n = (v) => v == null ? 0 : Number(typeof v === 'object' ? v.value : v) || 0;
+  return list.map((r) => ({ ad_id: String(r.id), ad_name: r.name, adset_name: r.adset_name, spend: n(r.amount_spent), impressions: n(r.impressions), link_clicks: n(r.link_click), since: answer.since || '', until: answer.until || '' }));
+};
+dash.loader('meta_ads_7d', { description: 'Per-ad Meta totals for the last 7 days.', fn: adsWindow });
+dash.loader('meta_ads_30d', { description: 'Per-ad Meta totals for the last 30 days.', fn: adsWindow });
+
 dash.loader('ghl_contacts', { description: 'Pages through GoHighLevel contacts (100 at a time) and keeps the fields the dashboard uses.', fn: async ({ answer, call, args }) => {
   const unwrap = (a) => { const x = typeof a === 'string' ? JSON.parse(a) : a; if (!x || x.success === false) throw new Error((x && (x.error || (x.data && x.data.message))) || 'GoHighLevel returned an error'); return x.data || x; };
   let page = unwrap(answer); const all = [...(page.contacts || [])]; let p = 1;
@@ -361,10 +370,23 @@ dash.calc('health', {
 });
 
 dash.calc('highlights', {
-  title: 'Best results since the campaign started',
-  description: 'The strongest ad, cost, click-through, week and quality numbers across all spend so far (last 90 days of Meta data).',
-  inputs: ['meta_ads', 'meta_daily', 'actions'],
-  fn: (ads, days, actions) => {
+  title: 'Best results for each date range',
+  description: 'The strongest ad, cost, click-through, week and quality numbers for the last 7 days, last 30 days and since the campaign started.',
+  inputs: ['meta_ads', 'meta_ads_7d', 'meta_ads_30d', 'meta_daily', 'actions', 'kpis'],
+  fn: (adsAll, ads7, ads30, daysAll, actionsAll, kpis) => {
+    const win = (r) => kpis.find((k) => k.range === r) || {};
+    const out = { max: highlightsFor(adsAll, daysAll, actionsAll, true) };
+    for (const [r, ads] of [['7d', ads7], ['30d', ads30]]) {
+      const { since, until } = win(r);
+      if (!since) continue;
+      out[r] = highlightsFor(ads, daysAll.filter((d) => d.date >= since && d.date <= until), actionsAll.filter((a) => a.date >= since && a.date <= until), r !== '7d');
+    }
+    return out;
+  },
+});
+
+function highlightsFor(ads, days, actions, weekly) {
+  {
     const usd = (v) => '$' + Math.round(v).toLocaleString('en-US');
     const pct = (v, d) => (v * 100).toFixed(d) + '%';
     const apps = actions.filter((a) => a.action === 'Completed application');
@@ -393,11 +415,11 @@ dash.calc('highlights', {
     for (const a of actions) { const w = weekOf(a.date); if (!weeks.has(w)) weeks.set(w, []); weeks.get(w).push(a); }
     const best = [...weeks.entries()].map(([w, list]) => ({ w, apps: people(list.filter((a) => a.action === 'Completed application')), qual: people(list.filter((a) => a.action === 'Qualified')), booked: people(list.filter((a) => a.action === 'Booked call')) }))
       .filter((x) => x.apps > 0).sort((a, b) => b.apps - a.apps || b.qual - a.qual)[0];
-    if (best) out.push({ key: 'best_week', value: `${best.apps} applications`, detail: `Week of ${new Date(best.w + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}: ${best.qual} qualified and ${best.booked} booked a call.` });
+    if (best && weekly) out.push({ key: 'best_week', value: `${best.apps} applications`, detail: `Week of ${new Date(best.w + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}: ${best.qual} qualified and ${best.booked} booked a call.` });
     if (people(apps)) out.push({ key: 'qual_rate', value: pct(people(qual) / people(apps), 0), detail: `${people(qual)} of ${people(apps)} completed applications passed the qualifying questions.` });
     const metaLeads = days.reduce((s, d) => s + d.meta_leads, 0);
     const tracked = actions.filter((a) => (a.action === 'Completed application' || a.action === 'Funnel B opt-in') && a.from_ads === 'Yes').length;
     if (metaLeads) out.push({ key: 'tracking', value: pct(Math.min(1, tracked / metaLeads), 0), detail: `${Math.min(tracked, metaLeads)} of ${metaLeads} Meta-reported leads match a form submission in GoHighLevel.` });
     return out;
-  },
-});
+  }
+}
