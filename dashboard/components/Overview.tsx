@@ -5,7 +5,8 @@ import { PeopleTable } from "./PeopleTable";
 import { AdsTable } from "./AdsTable";
 import { AdsByLead } from "./AdsByLead";
 import { NextSteps } from "./NextSteps";
-import { NotableCompanies } from "./NotableCompanies";
+import { NotableCompanies, prospectsInRange } from "./NotableCompanies";
+import type { StarState } from "@/lib/stars";
 import { TrendChart } from "./TrendChart";
 import type { AdCreative } from "@/lib/data";
 import type { ClientConfig } from "@/config/clients";
@@ -23,7 +24,7 @@ export const CLIENT_TABS = [
 export type ClientTab = (typeof CLIENT_TABS)[number]["key"];
 
 /** The client-facing page, one tab at a time. */
-export function Overview({ k, snap, creatives, client, view, nextSteps, notable, personNotes }: { k: KpiRow; snap: Snapshot; creatives: Record<string, AdCreative>; client: ClientConfig; view: ClientTab; nextSteps: NextStepsContent | null; notable: NotableContent | null; personNotes?: PersonNotes | null }) {
+export function Overview({ k, snap, creatives, client, view, nextSteps, notable, personNotes, stars }: { k: KpiRow; snap: Snapshot; creatives: Record<string, AdCreative>; client: ClientConfig; view: ClientTab; nextSteps: NextStepsContent | null; notable: NotableContent | null; personNotes?: PersonNotes | null; stars: StarState }) {
   return (
     <>
       {view === "overview" && (<>
@@ -85,10 +86,10 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       </>)}
 
       {view === "people" && (<>
-      <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} />
+      <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} stars={stars} />
 
       <h2 className="section">People <span className="sub">everyone who entered either funnel since the ads started, and the furthest step they reached</span></h2>
-      <PeopleTable people={snap.people} notes={personNotes?.notes} />
+      <PeopleTable people={snap.people} notes={personNotes?.notes} stars={stars} hide={prospectsInRange(snap.people, stars, k.since, k.until).map((p) => p.person)} />
 
       </>)}
 

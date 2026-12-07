@@ -1,3 +1,4 @@
+import { starState } from "@/lib/stars";
 import { notFound } from "next/navigation";
 import { getClient } from "@/config/clients";
 import { requireAccess } from "@/lib/auth";
@@ -27,6 +28,7 @@ export default async function ClientView({
   const [nextSteps, notable, personNotes] = await Promise.all([getNextSteps(), getNotable(), getPersonNotes()]);
   const k = snap ? kpiFor(snap, range) : undefined;
   const isTeam = session.role === "team";
+  const stars = snap ? await starState(clientId, snap.people, (notable?.items ?? []).map((i) => i.lead), isTeam) : null;
 
   return (
     <main className="shell">
@@ -53,7 +55,7 @@ export default async function ClientView({
           </nav>
           <Freshness snap={snap} clientId={clientId} back={`/${clientId}?range=${range}&view=${view}`} error={error} team={isTeam} />
           <p className="period">{shortDate(k.since)} – {shortDate(k.until)}{range === "max" ? ", since the ads started" : ", compared with the same number of days before"}</p>
-          <Overview k={k} snap={snap} creatives={creatives} client={client} view={view} nextSteps={nextSteps} notable={notable} personNotes={personNotes} />
+          <Overview k={k} snap={snap} creatives={creatives} client={client} view={view} nextSteps={nextSteps} notable={notable} personNotes={personNotes} stars={stars!} />
         </>
       )}
     </main>

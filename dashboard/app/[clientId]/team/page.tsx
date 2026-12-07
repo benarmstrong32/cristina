@@ -1,3 +1,5 @@
+import { starState } from "@/lib/stars";
+import { NotableCompanies, prospectsInRange } from "@/components/NotableCompanies";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClient } from "@/config/clients";
@@ -8,7 +10,7 @@ import { dateTime, num, pct, shortDate, usd } from "@/lib/format";
 import { Controls, Kpi, TopBar } from "@/components/ui";
 import { Freshness } from "@/components/Freshness";
 import { PeopleTable } from "@/components/PeopleTable";
-import { getPersonNotes } from "@/lib/content";
+import { getNotable, getPersonNotes } from "@/lib/content";
 import { AdsTable } from "@/components/AdsTable";
 import { AdsByLead } from "@/components/AdsByLead";
 import { AdSetsTable, TeamPerformance } from "@/components/TeamPerformance";
@@ -67,7 +69,15 @@ export default async function TeamView({
             </>
           )}
 
-          {tab === "people" && <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} />}
+          {tab === "people" && await (async () => {
+            const notable = await getNotable();
+            const stars = await starState(clientId, snap.people, (notable?.items ?? []).map((i) => i.lead), true);
+            return (<>
+              <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} stars={stars} />
+              <h2 className="section">People</h2>
+              <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} stars={stars} hide={prospectsInRange(snap.people, stars, k.since, k.until).map((p) => p.person)} />
+            </>);
+          })()}
 
           {tab === "sources" && (
             <>

@@ -537,3 +537,12 @@ a { color: inherit; }
 .trend .trend-tabs button { font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--box-edge, #95D3FF); background: transparent; color: inherit; cursor: pointer; }
 .trend .trend-tabs button.on { background: #0098F0; border-color: #0098F0; color: #fff; }
 .trend .hint { margin: 8px 0 0; }
+.star { font-size: 22px; line-height: 1; background: none; border: 0; padding: 2px 4px; cursor: pointer; color: #9AA8BA; }
+.star:hover { color: #FF7E00; }
+.star.on { color: #FF7E00; }
+.star:disabled { opacity: .6; cursor: progress; }
+.notable-card .star { position: absolute; top: 10px; right: 10px; }
+.notable-card { position: relative; }
+.notable-card.with-star .notable-head { padding-right: 30px; }
+.name-cell { display: inline-flex; align-items: center; gap: 4px; }
+.name-cell .star { margin-left: -6px; }

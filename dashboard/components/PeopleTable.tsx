@@ -1,5 +1,7 @@
 import type { Person, Snapshot } from "@/lib/types";
 import { shortDate } from "@/lib/format";
+import type { StarState } from "@/lib/stars";
+import { StarButton } from "./StarButton";
 
 const pill = (v: string, good: string[], warn: string[], bad: string[] = []) =>
   v === "—" ? undefined : good.includes(v) ? "pill good" : warn.includes(v) ? "pill warn" : bad.includes(v) ? "pill bad" : "pill";
@@ -26,7 +28,10 @@ function phone(v: string) {
 }
 
 /** Everyone who entered either funnel: furthest step reached plus everything they told us on the form. */
-export function PeopleTable({ people, showTracking, notes = {} }: { people: Snapshot["people"]; showTracking?: boolean; notes?: Record<string, string> }) {
+export function PeopleTable({ people, showTracking, notes = {}, stars, hide = [] }: { people: Snapshot["people"]; showTracking?: boolean; notes?: Record<string, string>; stars?: StarState; hide?: string[] }) {
+  const hidden = new Set(hide);
+  const starOn = new Set(stars?.starred ?? []);
+  const canStar = !!stars?.canStar;
   // Only show answer columns that someone actually filled in.
   // The client view is trimmed: no budget answer, no sales outcome.
   const team = !!showTracking;
@@ -48,11 +53,14 @@ export function PeopleTable({ people, showTracking, notes = {} }: { people: Snap
         </thead>
         <tbody>
           {people.length === 0 && <tr><td colSpan={span}>Nobody has entered either funnel yet.</td></tr>}
-          {people.map((p) => (
+          {people.filter((p) => !hidden.has(p.person)).map((p) => (
             <tr key={p.person}>
               <td className="tnum">{shortDate(p.first_date)}</td>
               <td className={notes[p.email?.toLowerCase()] ? "wrap" : undefined}>
-                <strong>{p.name}</strong>
+                <span className="name-cell">
+                  {canStar && stars && <StarButton clientId={stars.clientId} id={stars.ids[p.person]} starred={starOn.has(stars.ids[p.person])} current={stars.starred} />}
+                  <strong>{p.name}</strong>
+                </span>
                 {notes[p.email?.toLowerCase()] && <div className="person-note">{notes[p.email.toLowerCase()]}</div>}
               </td>
               <td><span className={pill(p.funnel_a, ["Completed · qualified"], ["Started, did not finish"])}>{p.funnel_a}</span></td>
