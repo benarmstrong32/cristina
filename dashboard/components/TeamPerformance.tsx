@@ -1,17 +1,15 @@
 import type { KpiRow, Snapshot } from "@/lib/types";
 import { num, pct, ratio, shortDate, usd } from "@/lib/format";
 import { Funnel, Kpi } from "./ui";
-import { BarChart } from "./BarChart";
 
 const div = (a: number, b: number) => (b ? a / b : null);
 /** The calc stores change as (now - prev) / prev; recover prev for the delta line. */
 const prevOf = (now: number | null, chg: number | null) => (now == null || chg == null || chg === -1 ? null : now / (1 + chg));
 
-/** Team-only performance: every rate and cost, both funnels, daily trend and the Meta/GHL reconciliation. */
+/** Team-only performance: every rate and cost, both funnels and the Meta/GHL reconciliation. */
 export function TeamPerformance({ k, snap }: { k: KpiRow; snap: Snapshot }) {
   const partial = Math.max(0, k.started - k.submitted);
   const revenue = k.revenue + k.funnel_b_revenue;
-  const daily = snap.daily.filter((d) => d.date >= k.since && d.date <= k.until);
   const learningDays = 14;
 
   return (
@@ -50,12 +48,6 @@ export function TeamPerformance({ k, snap }: { k: KpiRow; snap: Snapshot }) {
         <Kpi tone="pdf" label="Opted in (free PDF)" value={num(k.funnel_b)} hint={`${num(k.funnel_b_from_dq)} of them came from the application · ${pct(div(k.funnel_b_from_dq, k.disqualified), 0)} of re-routed`} />
         <Kpi tone="sale" label="Course purchases" value={num(k.funnel_b_purchases)} hint={`${pct(div(k.funnel_b_purchases, k.funnel_b), 0)} of opt-ins · ${usd(k.funnel_b_revenue)}`} />
         <Kpi label="Revenue / ROAS" value={usd(revenue)} hint={`${ratio(div(revenue, k.spend))} return on ad spend (won deals + course sales)`} />
-      </div>
-
-      <h2 className="section">Daily trend <span className="sub">{shortDate(k.since)} – {shortDate(k.until)}</span></h2>
-      <div className="grid two">
-        <div className="card"><div className="label">Ad spend per day</div><BarChart data={daily.map((d) => ({ date: d.date, value: d.spend }))} color="var(--funnel-1)" format="usd" label="Ad spend per day" /></div>
-        <div className="card"><div className="label">Completed applications per day</div><BarChart data={daily.map((d) => ({ date: d.date, value: d.applications }))} color="var(--funnel-3)" format="int" label="Applications per day" /></div>
       </div>
 
       <h2 className="section">Delivery</h2>
