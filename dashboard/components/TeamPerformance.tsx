@@ -18,7 +18,7 @@ export function TeamPerformance({ k, snap }: { k: KpiRow; snap: Snapshot }) {
     <>
       <h2 className="section">Spend and leads</h2>
       <div className="grid kpis four">
-        <Kpi tone="spend" label="Ad spend" value={usd(k.spend)} delta={{ now: k.spend, prev: prevOf(k.spend, k.spend_chg) }} />
+        <Kpi tone="spend" label="Ad spend" value={usd(k.spend)} />
         <Kpi tone="lead" label="Leads" value={num(k.inquiries)} hint={`${num(k.meta_leads)} leads reported by Meta`} delta={{ now: k.inquiries, prev: prevOf(k.inquiries, k.inquiries_chg) }} />
         <Kpi tone="cost" label="Cost per lead" value={usd(k.cost_per_inquiry)} hint="Ad spend ÷ leads" />
         <Kpi tone="cost" label="Cost per Meta lead" value={usd(div(k.spend, k.meta_leads))} hint="Ad spend ÷ Meta-reported leads" />
