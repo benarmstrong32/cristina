@@ -87,6 +87,30 @@ async function savedMeta(): Promise<{ savedAt: string; meta_daily: any[]; meta_a
   return JSON.parse(await readFile(path.join(process.cwd(), "data", "snapshot", "meta-saved.json"), "utf8"));
 }
 
+type CallOverride = { email?: string; name?: string; status: string };
+/** Team-confirmed call outcomes (data/snapshot/call-overrides.json), for calls GoHighLevel has wrong. */
+async function callOverrides(): Promise<CallOverride[]> {
+  const { readFile } = await import("node:fs/promises");
+  const path = await import("node:path");
+  try {
+    const j = JSON.parse(await readFile(path.join(process.cwd(), "data", "snapshot", "call-overrides.json"), "utf8"));
+    return Array.isArray(j.overrides) ? j.overrides : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Set the status of each overridden person's latest intro call. Nothing is written to GoHighLevel. */
+export function applyCallOverrides(events: any[], overrides: CallOverride[]) {
+  const norm = (s = "") => s.toLowerCase().replace(/[^a-z0-9@.]/g, "");
+  for (const o of overrides) {
+    const mine = events.filter((e) => (o.email && norm(e.email) === norm(o.email)) || (o.name && norm(e.name) === norm(o.name)));
+    const latest = mine.sort((a, b) => b.start_time.localeCompare(a.start_time))[0];
+    if (latest) latest.status = o.status;
+  }
+  return events;
+}
+
 /** Live GoHighLevel always; live Meta when a Meta token is set, otherwise the saved Meta copy. */
 export async function fetchLive(c: ClientConfig, meta: string | undefined, ghlToken: string): Promise<Snapshot> {
   const loc = c.ghlLocationId;
@@ -128,7 +152,7 @@ export async function fetchLive(c: ClientConfig, meta: string | undefined, ghlTo
     ghl_contacts: await rowsFrom("ghl_contacts", contacts),
     ghl_surveys: await rowsFrom("ghl_surveys", surveys.map(strip)),
     ghl_funnel_b: await rowsFrom("ghl_funnel_b", funnelB.map(strip)),
-    ghl_events: await rowsFrom("ghl_events", [events]),
+    ghl_events: applyCallOverrides(await rowsFrom("ghl_events", [events]), await callOverrides()),
     ghl_opps: await rowsFrom("ghl_opps", opps),
     ghl_stages: await rowsFrom("ghl_stages", [pipelines]),
     ghl_orders: await rowsFrom("ghl_orders", [orders]),
