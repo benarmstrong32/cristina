@@ -370,13 +370,24 @@ function Ads({ d, period }: { d: Data; period: Period }) {
   const o = overview(d, period);
   const cs = campaigns(d, o.since, o.until);
   const active = d.adTotals.filter((a) => a.status === "ACTIVE").sort((a, b) => b.spend - a.spend);
+  const bySet = new Map<string, typeof active>();
+  for (const a of active) {
+    const k = d.creatives[a.id]?.adset || "Other";
+    bySet.set(k, [...(bySet.get(k) || []), a]);
+  }
+  const sets = [...bySet.entries()];
   const statusPill = (s: string) => (s === "ACTIVE" ? <span className="pill good">Active</span> : <span className="pill">{s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}</span>);
   return (
     <>
-      <h2 className="section">Active ads <span className="sub">ads running now, with results since the ads started (not affected by the date range)</span></h2>
-      <div className="ads-by-lead">
-        {active.map((a) => <AdPreview key={a.id} ad={a} c={d.creatives[a.id]} />)}
-      </div>
+      <h2 className="section">Active ads <span className="sub">{active.length} ads in {sets.length} ad set{sets.length === 1 ? "" : "s"} running now, with results since each ad started (not affected by the date range)</span></h2>
+      {sets.map(([set, ads]) => (
+        <div key={set} className="adset-group">
+          <h3 className="adset-title">{set} <span className="sub">{ads.length} ad{ads.length === 1 ? "" : "s"} · {usd(ads.reduce((s, a) => s + a.spend, 0))} spent · {num(ads.reduce((s, a) => s + a.applications, 0))} applications</span></h3>
+          <div className="ads-by-lead">
+            {ads.map((a) => <AdPreview key={a.id} ad={a} c={d.creatives[a.id]} />)}
+          </div>
+        </div>
+      ))}
       <details className="card expand" style={{ marginTop: 12 }}>
         <summary>Active ads as a table</summary>
       <div className="table-wrap">

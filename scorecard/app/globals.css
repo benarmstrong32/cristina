@@ -658,3 +658,7 @@ details.person.starred { border-left: 3px solid #c99700; }
 @media (max-width: 760px) { .deal-row { grid-template-columns: 34px 1fr auto; } .deal-row > :nth-child(n+4) { display: none; } .deal-row > :nth-child(3) { display: flex; grid-column: 2 / -1; } }
 .weekly { margin-top: 12px; }
 .weekly .muted { color: var(--text-3); font-size: 12px; }
+
+.adset-group { margin-bottom: 22px; }
+.adset-title { font-size: 15px; font-weight: 650; margin: 14px 0 10px; }
+.adset-title .sub { font-weight: 400; color: var(--text-3); font-size: 13px; margin-left: 6px; }
