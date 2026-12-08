@@ -208,7 +208,7 @@ export function highlights(d: Data, p: Period) {
   }
   const best = [...buckets.entries()].sort((a, b) => b[1] - a[1])[0];
   // Close rate only over months that have an intro log (Sept on), so deals and intros line up.
-  const ms = w.months.filter((m) => m >= SHEET_START);
+  const ms = w.months.filter((m) => m >= introStart(d));
   const meta = introStats(d.intros.filter((r) => ms.includes(r.month) && isMeta(r.ad_channel)));
   const metaWins = d.wins.filter((x) => ms.includes(x.close_month) && isMeta(x.channel)).length;
   const tri = triageStats(d.triage.filter((t) => t.date >= w.since && t.date <= w.until));
@@ -297,6 +297,8 @@ export const monthLabel = (m: string) =>
  * Booked calls are Cristina's triage calls from Meta leads (logged from early Nov), so their cost uses only the
  * spend from that date on. Close rate and revenue per call use Meta sales intros, which are logged by month (Sept on).
  */
+/** First month with intros logged: Sept 2026 today, earlier once older intros are added in the app. */
+export const introStart = (d: Data) => d.intros.map((r) => r.month).filter(Boolean).sort()[0] ?? SHEET_START;
 const metaSource = (s: string) => isMeta(channelForSource(s));
 const firstTriageDay = (d: Data) => d.triage.map((t) => t.date).filter(Boolean).sort()[0] ?? "";
 
@@ -319,7 +321,7 @@ export function paidFunnel(d: Data, p: Period) {
   const calls = callStats(d, w.since, w.until);
   // Every month the range touches, so "last 30 days" still counts the month it mostly covers.
   const ms: string[] = [];
-  for (let m = w.since.slice(0, 7); m <= w.until.slice(0, 7); m = addDays(`${m}-28`, 7).slice(0, 7)) if (m >= SHEET_START) ms.push(m);
+  for (let m = w.since.slice(0, 7); m <= w.until.slice(0, 7); m = addDays(`${m}-28`, 7).slice(0, 7)) if (m >= introStart(d)) ms.push(m);
   const intros = introStats(d.intros.filter((r) => ms.includes(r.month) && isMeta(r.ad_channel)));
   const wins = d.wins.filter((x) => ms.includes(x.close_month) && isMeta(x.channel));
   const rev = revenue(wins);
@@ -328,6 +330,13 @@ export function paidFunnel(d: Data, p: Period) {
     calls,
     months: ms, salesCalls: intros.completed, won: wins.length, revenue: rev,
     closeRate: div(wins.length, intros.completed),
+    // For comparison: every intro, any source (existing-client upsells and add-ons don't come from intros).
+    all: (() => {
+      const st = introStats(d.intros.filter((r) => ms.includes(r.month)));
+      const ws = d.wins.filter((x) => ms.includes(x.close_month) && !x.channel.startsWith("Not from an intro"));
+      const every = d.wins.filter((x) => ms.includes(x.close_month));
+      return { completed: st.completed, won: ws.length, closeRate: div(ws.length, st.completed), revPerCall: div(revenue(ws), st.completed), everyDeal: every.length };
+    })(),
     revPerCall: div(rev, intros.completed),
   };
 }

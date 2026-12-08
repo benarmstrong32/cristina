@@ -80,13 +80,13 @@ function Overview({ d, period }: { d: Data; period: Period }) {
         <Kpi tone="cost" label="Cost per completed intro" value={usd(o.costPerCompleted)} hint={`Meta CAC ${usd(o.cac)} per deal`} />
       </div>
 
-      <h2 className="section">The numbers that matter <span className="sub">Meta ads, {shortDate(o.since)} – {shortDate(o.until)} · from lead to revenue</span></h2>
+      <h2 className="section">The numbers that matter <span className="sub">Meta ads only, {shortDate(o.since)} – {shortDate(o.until)} · from lead to revenue · close rate and revenue per call count months with intros logged{pf.months.length ? ` (${pf.months.map(monthLabel).join(", ")})` : ""}</span></h2>
       <div className="grid kpis five">
         <Kpi tone="lead" label="Cost per lead" value={usd(pf.cpl)} hint={`${usd(pf.spend)} ÷ ${num(pf.leads)} applications & leads`} />
         <Kpi tone="partial" label="Cost per booked call" value={usd(pf.calls.costPerBooked)} hint={pf.calls.logged && !pf.calls.booked ? "No triage calls booked by Meta leads in this range" : pf.calls.logged ? `${usd(pf.calls.callSpend)} ÷ ${pf.calls.booked} triage calls booked by Meta leads${pf.calls.from > o.since ? ` (since ${shortDate(pf.calls.from)}, when the triage log starts)` : ""}` : "Triage calls are logged from Nov 3"} />
         <Kpi tone="booked" label="Show rate" value={pct(pf.calls.showRate, 0)} hint={pf.calls.completed + pf.calls.missed ? `${pf.calls.completed} showed, ${pf.calls.missed} no-show on Meta triage calls` : "No Meta triage calls held yet in this range"} />
-        <Kpi tone="qualified" label="Close rate" value={pct(pf.closeRate, 0)} hint={pf.months.length && !pf.salesCalls ? `No completed Meta intros logged for ${pf.months.map(monthLabel).join(", ")} yet` : pf.months.length ? `${pf.won} won ÷ ${pf.salesCalls} completed Meta intros · ${pf.months.map(monthLabel).join(", ")}` : "The intro log starts in Sept 2026"} />
-        <Kpi tone="sale" label="Revenue per call" value={usd(pf.revPerCall)} hint={pf.months.length && !pf.salesCalls ? `No completed Meta intros logged for ${pf.months.map(monthLabel).join(", ")} yet` : pf.months.length ? `${usd(pf.revenue)} contract value ÷ ${pf.salesCalls} completed Meta intros` : "The intro log starts in Sept 2026"} />
+        <Kpi tone="qualified" label="Close rate" value={pct(pf.closeRate, 0)} hint={pf.months.length && !pf.salesCalls ? `No completed Meta intros logged for ${pf.months.map(monthLabel).join(", ")} yet` : pf.months.length ? `Meta only: ${pf.won} won ÷ ${pf.salesCalls} completed Meta intros. All sources: ${pct(pf.all.closeRate, 0)} (${pf.all.won} ÷ ${pf.all.completed}). ${pf.all.everyDeal} deals in all, counting upsells` : "The intro log starts in Sept 2026"} />
+        <Kpi tone="sale" label="Revenue per call" value={usd(pf.revPerCall)} hint={pf.months.length && !pf.salesCalls ? `No completed Meta intros logged for ${pf.months.map(monthLabel).join(", ")} yet` : pf.months.length ? `Meta only: ${usd(pf.revenue)} ÷ ${pf.salesCalls} completed Meta intros. All sources: ${usd(pf.all.revPerCall)} per intro` : "The intro log starts in Sept 2026"} />
       </div>
 
       <div className="card table-wrap weekly">
