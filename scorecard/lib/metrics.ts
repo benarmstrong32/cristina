@@ -3,6 +3,7 @@ import {
   channelForCampaign, isMeta,
 } from "@/config/scorecard";
 import type { AdRow, Data, Intro, Triage, Win } from "./types";
+import { channelForSource } from "@/config/fields";
 
 export const RANGES = [
   { key: "7d", label: "Last 7 days" },
@@ -290,3 +291,64 @@ export function campaigns(d: Data, since: string, until: string) {
 
 export const monthLabel = (m: string) =>
   new Date(`${m}-01T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/**
+ * The five paid-funnel numbers: cost per lead, cost per booked call, show rate, close rate, revenue per call.
+ * Booked calls are Cristina's triage calls from Meta leads (logged from early Nov), so their cost uses only the
+ * spend from that date on. Close rate and revenue per call use Meta sales intros, which are logged by month (Sept on).
+ */
+const metaSource = (s: string) => isMeta(channelForSource(s));
+const firstTriageDay = (d: Data) => d.triage.map((t) => t.date).filter(Boolean).sort()[0] ?? "";
+
+function callStats(d: Data, since: string, until: string) {
+  const start = firstTriageDay(d);
+  const from = start && start > since ? start : since;
+  const calls = d.triage.filter((t) => t.date >= from && t.date <= until && metaSource(t.lead_source));
+  const completed = calls.filter((t) => yes(t.completed)).length;
+  const missed = calls.filter((t) => no(t.completed)).length;
+  const callSpend = sum(d.ads.filter((r) => r.day >= from && r.day <= until), (r) => r.spend);
+  const logged = !!start && until >= start;
+  return { from, booked: calls.length, completed, missed, callSpend, logged, costPerBooked: logged ? div(callSpend, calls.length) : null, showRate: div(completed, completed + missed) };
+}
+
+export function paidFunnel(d: Data, p: Period) {
+  const w = windowFor(d, p);
+  const rows = d.ads.filter((r) => r.day >= w.since && r.day <= w.until);
+  const spend = sum(rows, (r) => r.spend);
+  const leads = sum(rows.filter(isApp), (r) => r.results);
+  const calls = callStats(d, w.since, w.until);
+  // Every month the range touches, so "last 30 days" still counts the month it mostly covers.
+  const ms: string[] = [];
+  for (let m = w.since.slice(0, 7); m <= w.until.slice(0, 7); m = addDays(`${m}-28`, 7).slice(0, 7)) if (m >= SHEET_START) ms.push(m);
+  const intros = introStats(d.intros.filter((r) => ms.includes(r.month) && isMeta(r.ad_channel)));
+  const wins = d.wins.filter((x) => ms.includes(x.close_month) && isMeta(x.channel));
+  const rev = revenue(wins);
+  return {
+    spend, leads, cpl: div(spend, leads),
+    calls,
+    months: ms, salesCalls: intros.completed, won: wins.length, revenue: rev,
+    closeRate: div(wins.length, intros.completed),
+    revPerCall: div(rev, intros.completed),
+  };
+}
+
+/** The same numbers week by week (Monday to Sunday), newest first. Close rate and revenue per call are monthly. */
+export function weekly(d: Data, n = 8) {
+  const today = d.today;
+  const dt = new Date(`${today}T00:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+  let monday = dt.toISOString().slice(0, 10);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const sunday = addDays(monday, 6);
+    const until = sunday > today ? today : sunday;
+    const rows = d.ads.filter((r) => r.day >= monday && r.day <= until);
+    const spend = sum(rows, (r) => r.spend);
+    const leads = sum(rows.filter(isApp), (r) => r.results);
+    const calls = callStats(d, monday, until);
+    out.push({ since: monday, until, partial: until < sunday, spend, leads, cpl: div(spend, leads), ...calls });
+    monday = addDays(monday, -7);
+    if (monday < START) break;
+  }
+  return out;
+}

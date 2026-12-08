@@ -5,7 +5,7 @@ import { RecordForm, SaveNotice } from "@/components/Records";
 import { Pipeline } from "@/components/Pipeline";
 import { getData } from "@/lib/data";
 import {
-  bonus, byChannel, campaigns, daily, funnel, goals, highlights, monthLabel, months, overview, parsePeriod,
+  bonus, byChannel, campaigns, daily, funnel, goals, highlights, monthLabel, months, overview, paidFunnel, parsePeriod, weekly,
   triageByMonth, triageStats, yes, type Period,
 } from "@/lib/metrics";
 import { dateTime, num, pct, ratio, shortDate, usd } from "@/lib/format";
@@ -59,6 +59,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 function Overview({ d, period }: { d: Data; period: Period }) {
   const o = overview(d, period);
   const g = goals(d);
+  const pf = paidFunnel(d, period);
+  const wk = weekly(d, 8);
   const h = highlights(d, period);
   const ch = byChannel(d, period);
   const ms = months(d);
@@ -77,6 +79,35 @@ function Overview({ d, period }: { d: Data; period: Period }) {
         <Kpi tone="cost" label="Meta ROAS" value={ratio(o.roas)} hint={`Revenue from Meta ÷ ${usd(o.salesSpend)} spend in the same months`} />
         <Kpi tone="cost" label="Cost per completed intro" value={usd(o.costPerCompleted)} hint={`Meta CAC ${usd(o.cac)} per deal`} />
       </div>
+
+      <h2 className="section">The numbers that matter <span className="sub">Meta ads, {shortDate(o.since)} – {shortDate(o.until)} · from lead to revenue</span></h2>
+      <div className="grid kpis five">
+        <Kpi tone="lead" label="Cost per lead" value={usd(pf.cpl)} hint={`${usd(pf.spend)} ÷ ${num(pf.leads)} applications & leads`} />
+        <Kpi tone="partial" label="Cost per booked call" value={usd(pf.calls.costPerBooked)} hint={pf.calls.logged && !pf.calls.booked ? "No triage calls booked by Meta leads in this range" : pf.calls.logged ? `${usd(pf.calls.callSpend)} ÷ ${pf.calls.booked} triage calls booked by Meta leads${pf.calls.from > o.since ? ` (since ${shortDate(pf.calls.from)}, when the triage log starts)` : ""}` : "Triage calls are logged from Nov 3"} />
+        <Kpi tone="booked" label="Show rate" value={pct(pf.calls.showRate, 0)} hint={pf.calls.completed + pf.calls.missed ? `${pf.calls.completed} showed, ${pf.calls.missed} no-show on Meta triage calls` : "No Meta triage calls held yet in this range"} />
+        <Kpi tone="qualified" label="Close rate" value={pct(pf.closeRate, 0)} hint={pf.months.length && !pf.salesCalls ? `No completed Meta intros logged for ${pf.months.map(monthLabel).join(", ")} yet` : pf.months.length ? `${pf.won} won ÷ ${pf.salesCalls} completed Meta intros · ${pf.months.map(monthLabel).join(", ")}` : "The intro log starts in Sept 2026"} />
+        <Kpi tone="sale" label="Revenue per call" value={usd(pf.revPerCall)} hint={pf.months.length && !pf.salesCalls ? `No completed Meta intros logged for ${pf.months.map(monthLabel).join(", ")} yet` : pf.months.length ? `${usd(pf.revenue)} contract value ÷ ${pf.salesCalls} completed Meta intros` : "The intro log starts in Sept 2026"} />
+      </div>
+
+      <div className="card table-wrap weekly">
+        <table>
+          <thead><tr><th>Week</th><th className="r">Ad spend</th><th className="r">Leads</th><th className="r">Cost per lead</th><th className="r">Booked calls</th><th className="r">Cost per booked call</th><th className="r">Show rate</th></tr></thead>
+          <tbody>
+            {wk.map((w) => (
+              <tr key={w.since}>
+                <td>{shortDate(w.since)} – {shortDate(w.until)}{w.partial ? <span className="muted"> · so far</span> : null}</td>
+                <td className="r tnum">{usd(w.spend)}</td>
+                <td className="r tnum">{num(w.leads)}</td>
+                <td className="r tnum">{usd(w.cpl)}</td>
+                <td className="r tnum">{w.logged ? w.booked : "—"}</td>
+                <td className="r tnum">{usd(w.costPerBooked)}</td>
+                <td className="r tnum">{w.completed + w.missed ? pct(w.showRate, 0) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">Tracked every week, Monday to Sunday. Booked calls are Cristina's triage calls from Meta leads (Unlimited, Closers, MFM), logged from Nov 3. Close rate and revenue per call are monthly, since intros are logged by month.</p>
 
       <h2 className="section">This month <span className="sub">{monthLabel(g.month)} 1 – {g.daysInMonth} · doesn't change with the date range</span></h2>
       <div className="grid kpis four">

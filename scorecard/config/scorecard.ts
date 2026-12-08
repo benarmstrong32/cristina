@@ -22,7 +22,7 @@ export const BONUS_PER_DEAL = 50;
 
 /** Which channel a Meta campaign belongs to, from its name. */
 export function channelForCampaign(name: string) {
-  if (/unlimited video/i.test(name)) return "Meta – Unlimited Video";
+  if (/unlimited video|9miles media campaign/i.test(name)) return "Meta – Unlimited Video";
   if (/closers/i.test(name)) return "Meta – Closers.io";
   if (/home services|mfm/i.test(name)) return "Meta – MFM / Home Services";
   return "Meta – Other";
