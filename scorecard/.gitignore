@@ -8,3 +8,7 @@ next-env.d.ts
 # Sales data (client names, deal values) is deployed with the app but never committed.
 data/
 public/ads/
+
+# Screenshots of the dashboard hold client data; never commit them
+/*.png
+/*.jpg
