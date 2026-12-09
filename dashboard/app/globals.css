@@ -547,3 +547,6 @@ a { color: inherit; }
 .name-cell { display: inline-flex; align-items: center; gap: 4px; }
 .name-cell .star { margin-left: -6px; }
 .research-pending { margin: 6px 0 2px; font-size: 13.5px; color: var(--orange, #FF7E00); font-weight: 600; }
+/* People table: wider than the page column so more columns fit at once. */
+.people-wide { width: min(1680px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+table.people td.wrap { max-width: 380px; }

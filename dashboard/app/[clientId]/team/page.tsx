@@ -1,5 +1,6 @@
+import { IntroCalls } from "@/components/IntroCalls";
 import { starState } from "@/lib/stars";
-import { NotableCompanies, prospectsInRange } from "@/components/NotableCompanies";
+import { NotableCompanies } from "@/components/NotableCompanies";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClient } from "@/config/clients";
@@ -75,7 +76,7 @@ export default async function TeamView({
             return (<>
               <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} stars={stars} />
               <h2 className="section">People</h2>
-              <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} stars={stars} hide={prospectsInRange(snap.people, stars, k.since, k.until).map((p) => p.person)} />
+              <PeopleTable people={snap.people} showTracking notes={(await getPersonNotes())?.notes} stars={stars} />
             </>);
           })()}
 
@@ -86,31 +87,7 @@ export default async function TeamView({
             </>
           )}
 
-          {tab === "calls" && (
-            <>
-              <div className="grid kpis four">
-                <Kpi label="Calls booked" value={num(k.booked)} hint="Booked in this period, not cancelled" />
-                <Kpi label="Calls attended" value={num(k.attended)} hint="Marked Showed in GoHighLevel" />
-                <Kpi label="Upcoming" value={num(k.upcoming)} hint="Scheduled, not yet happened" />
-                <Kpi label="Nurturing leads" value={num(k.unmarked)} hint="Booked calls whose time has passed, still marked confirmed in GoHighLevel" />
-              </div>
-              <h2 className="section">All intro calls <span className="sub">test bookings hidden</span></h2>
-              <div className="card table-wrap">
-                <table>
-                  <thead><tr><th>Call time</th><th>Prospect</th><th>Booked</th><th>Status</th></tr></thead>
-                  <tbody>
-                    {snap.calls.length === 0 && <tr><td colSpan={4}>No intro calls booked yet.</td></tr>}
-                    {snap.calls.map((c) => (
-                      <tr key={c.id}>
-                        <td className="tnum">{c.start_label}</td><td>{c.name}</td><td className="tnum">{shortDate(c.booked_date)}</td>
-                        <td><span className={pill(c.outcome, ["Attended"], ["Nurturing lead"], ["No-show"])}>{c.outcome}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
+          {tab === "calls" && <IntroCalls k={k} snap={snap} team />}
 
           {tab === "ads" && (
             <>

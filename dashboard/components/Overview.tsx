@@ -5,9 +5,10 @@ import { PeopleTable } from "./PeopleTable";
 import { AdsTable } from "./AdsTable";
 import { AdsByLead } from "./AdsByLead";
 import { NextSteps } from "./NextSteps";
-import { NotableCompanies, prospectsInRange } from "./NotableCompanies";
+import { NotableCompanies } from "./NotableCompanies";
 import type { StarState } from "@/lib/stars";
 import { TrendChart } from "./TrendChart";
+import { IntroCalls } from "./IntroCalls";
 import type { AdCreative } from "@/lib/data";
 import type { ClientConfig } from "@/config/clients";
 import type { NextStepsContent, NotableContent, PersonNotes } from "@/lib/content";
@@ -17,6 +18,7 @@ export const CLIENT_TABS = [
   { key: "next", label: "What’s Changed Recently" },
   { key: "funnels", label: "Funnels" },
   { key: "people", label: "People" },
+  { key: "calls", label: "Intro calls" },
   { key: "sources", label: "Which ad" },
   { key: "ads", label: "Ads" },
   { key: "counting", label: "How we count" },
@@ -89,9 +91,11 @@ export function Overview({ k, snap, creatives, client, view, nextSteps, notable,
       <NotableCompanies content={notable} people={snap.people} since={k.since} until={k.until} stars={stars} />
 
       <h2 className="section">People <span className="sub">everyone who entered either funnel since the ads started, and the furthest step they reached</span></h2>
-      <PeopleTable people={snap.people} notes={personNotes?.notes} stars={stars} hide={prospectsInRange(snap.people, stars, k.since, k.until).map((p) => p.person)} />
+      <PeopleTable people={snap.people} notes={personNotes?.notes} stars={stars} />
 
       </>)}
+
+      {view === "calls" && <IntroCalls k={k} snap={snap} />}
 
       {view === "sources" && (<>
       <h2 className="section">Which ad each lead came from <span className="sub">the ad each person clicked before entering the funnel, from GoHighLevel’s tracking</span></h2>

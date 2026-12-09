@@ -38,7 +38,7 @@ export function PeopleTable({ people, showTracking, notes = {}, stars, hide = []
   const cols = FORM_COLUMNS.filter((c) => (team || !c.teamOnly) && people.some((p) => p[c.key]));
   const span = 6 + cols.length + (team ? 3 : 0);
   return (
-    <div className="card table-wrap">
+    <div className="card table-wrap people-wide">
       <table className="people">
         <thead>
           <tr>
