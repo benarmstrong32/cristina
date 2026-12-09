@@ -6,7 +6,7 @@ export const SHEET_START = "2026-09";
 export const REFRESH_HOURS = 3;
 
 /** Completed-intro goal per month (Intros Scorecard tab). Months not listed use DEFAULT_INTRO_GOAL. */
-export const INTRO_GOALS: Record<string, number> = { "2026-09": 20, "2026-10": 15, "2026-11": 15 };
+export const INTRO_GOALS: Record<string, number> = { "2026-09": 20, "2026-10": 15, "2026-11": 15, "2026-12": 15 };
 export const DEFAULT_INTRO_GOAL = 20;
 
 /** Monthly sales goal: new monthly value won ($/month). Months not listed use DEFAULT_SALES_GOAL. */
